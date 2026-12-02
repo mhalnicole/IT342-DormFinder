@@ -3,7 +3,6 @@ package com.dormfinder.controller;
 import com.dormfinder.dto.ApiResponse;
 import com.dormfinder.dto.AuthResponse;
 import com.dormfinder.dto.ForgotPasswordRequest;
-import com.dormfinder.dto.ForgotPasswordResponse;
 import com.dormfinder.dto.LoginRequest;
 import com.dormfinder.dto.RegisterRequest;
 import com.dormfinder.dto.ResetPasswordRequest;
@@ -58,9 +57,9 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<ApiResponse<ForgotPasswordResponse>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        ForgotPasswordResponse response = passwordResetService.requestPasswordReset(request);
-        return ResponseEntity.ok(ApiResponse.success("Password reset token generated successfully.", response));
+    public ResponseEntity<ApiResponse<String>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestPasswordReset(request);
+        return ResponseEntity.ok(ApiResponse.success("If that email is registered, a password reset link has been sent to it."));
     }
 
     @GetMapping("/verify-reset-token")

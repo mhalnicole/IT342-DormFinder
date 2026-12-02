@@ -41,7 +41,8 @@ This repository contains the complete, integrated implementation of **Project In
    - **Profile Isolation:** SecurityContext-backed user resolution guarantees users can only update their own records, preventing unauthorized profile modifications.
 2. **Reset Password (Forgot Password):**
    - Accessible from the login screen (`/forgot-password`).
-   - Generates a cryptographically secure, single-use, 15-minute expiring token (`PasswordResetToken` table).
+   - Generates a secure, single-use, 15-minute expiring token (`PasswordResetToken` table) and emails the reset link to the registered address (Spring Mail, Gmail SMTP).
+   - Always shows the same message, so the page does not reveal which emails are registered.
    - Real-time token verification endpoint (`GET /api/auth/verify-reset-token`).
    - Reset submission (`POST /api/auth/reset-password`) validates minimum 8-character length, enforces non-reuse of existing password, updates BCrypt hash, and marks token as used (`is_used = true`).
 3. **Change Password:**
@@ -121,6 +122,15 @@ The frontend starts on **`http://localhost:5173`**.
 
 Open your browser and navigate to **`http://localhost:5173`**.
 
+### Step 5 (Optional): Set Up Password Reset Emails
+Forgot Password sends the reset link by email through Gmail. Create a Gmail App Password (Google Account, Security, 2-Step Verification, App passwords), then set these before starting the backend:
+```bash
+# Windows PowerShell:
+$env:MAIL_USERNAME="yourgmail@gmail.com"
+$env:MAIL_PASSWORD="your-16-character-app-password"
+```
+If they are not set, the backend prints the reset link in its console instead of sending an email.
+
 ---
 
 ## 6. REST API Endpoints Overview
@@ -130,7 +140,7 @@ Open your browser and navigate to **`http://localhost:5173`**.
 - `POST /api/auth/login` - Authenticate credentials and receive a signed JWT
 - `GET /api/auth/me` - Validate active session token and retrieve current user info
 - `POST /api/auth/logout` - Terminate authenticated session
-- `POST /api/auth/forgot-password` - Request a password reset token for a registered email
+- `POST /api/auth/forgot-password` - Email a password reset link to a registered address
 - `GET /api/auth/verify-reset-token` - Verify single-use reset token validity and expiry
 - `POST /api/auth/reset-password` - Reset password with verified token and new credentials
 

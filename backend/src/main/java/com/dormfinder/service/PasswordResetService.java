@@ -1,18 +1,19 @@
 package com.dormfinder.service;
 
 import com.dormfinder.dto.ForgotPasswordRequest;
-import com.dormfinder.dto.ForgotPasswordResponse;
 import com.dormfinder.dto.ResetPasswordRequest;
 import com.dormfinder.entity.PasswordResetToken;
 import com.dormfinder.entity.User;
 import com.dormfinder.repository.PasswordResetTokenRepository;
 import com.dormfinder.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -29,15 +30,24 @@ public class PasswordResetService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private EmailService emailService;
+
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
     @Transactional
-    public ForgotPasswordResponse requestPasswordReset(ForgotPasswordRequest request) {
+    public void requestPasswordReset(ForgotPasswordRequest request) {
         String email = request.getEmail().trim().toLowerCase();
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("No account registered with email address: " + email));
+        Optional<User> foundUser = userRepository.findByEmail(email);
+        if (foundUser.isEmpty()) {
+            return;
+        }
 
+        User user = foundUser.get();
         if (!user.isActive()) {
-            throw new IllegalArgumentException("Cannot reset password: account has been deactivated by administration.");
+            return;
         }
 
         List<PasswordResetToken> existingTokens = passwordResetTokenRepository.findByUserAndUsedFalse(user);
@@ -50,10 +60,8 @@ public class PasswordResetService {
         PasswordResetToken resetToken = new PasswordResetToken(token, user, EXPIRY_MINUTES);
         passwordResetTokenRepository.save(resetToken);
 
-        String resetLink = "/reset-password?token=" + token;
-        String message = "Password reset instructions generated successfully. Token is valid for " + EXPIRY_MINUTES + " minutes.";
-
-        return new ForgotPasswordResponse(token, resetLink, EXPIRY_MINUTES, message);
+        String resetLink = frontendUrl + "/reset-password?token=" + token;
+        emailService.sendPasswordResetEmail(user.getEmail(), resetLink, EXPIRY_MINUTES);
     }
 
     @Transactional(readOnly = true)
