@@ -1,18 +1,21 @@
 # DormFinder: Student Boarding House and Dormitory Listing System
 ### IT342 - Systems Integration and Architecture 1 | Cebu Institute of Technology - University
-**Project Increment 2: User Profile and Password Management**  
+**Project Increment 3: Core System Features (Listings, Search, Viewing Appointments)**  
 **Author:** Mhalia Nicole P. Paton-og (`mhals`)  
 **Academic Term:** First Semester, A.Y. 2026-2027  
-**Official Completion Report:** [`docs/Increment-2-Completion-Report.pdf`](docs/Increment-2-Completion-Report.pdf)  
+**Official Completion Report:** [`docs/Increment-3-Completion-Report.pdf`](docs/Increment-3-Completion-Report.pdf)  
 
 ---
 
 ## 1. Project Overview & Scope Alignment
 **DormFinder** is a centralized web application designed to connect university students of Cebu Institute of Technology - University (CIT-U) with local accredited boarding house landlords and dormitory operators in surrounding barangays (Sambag 1, Sambag 2, Punta Princesa, Basak San Nicolas, and Guadalupe).
 
-This repository contains the complete, integrated implementation of **Project Increment 1 (User Accounts and Authentication)** and **Project Increment 2 (User Profile and Password Management)**, strictly aligned with the approved **Software Requirements Specification (SRS)**:
+This repository contains the integrated implementation of **Project Increment 1 (User Accounts and Authentication)**, **Project Increment 2 (User Profile and Password Management)** and **Project Increment 3 (Core System Features)**, aligned with the approved **Software Requirements Specification (SRS)**:
 - **Feature 1:** User Authentication and Role-Based Access Control (FR-001 to FR-006)
 - **Feature 1 Extension:** Profile Management, Self-Service Password Reset, and Authenticated Password Change
+- **Feature 2:** Dormitory and Room Listing Management (FR-007, FR-008, FR-010, FR-011)
+- **Feature 3:** Room Search and Filters (FR-013, FR-014)
+- **Feature 4:** Viewing Appointment Scheduling (FR-020, FR-021, FR-022, FR-024)
 - **Role-Based Portals:** Separate, dedicated interfaces for **Students**, **Landlords**, and **Administrators**
 - **Architecture:** Full three-tier integration (ReactJS Frontend + Spring Boot 3 Backend + MariaDB/MySQL Database)
 
@@ -50,6 +53,24 @@ This repository contains the complete, integrated implementation of **Project In
    - Strictly verifies current password matching against the stored BCrypt hash.
    - Enforces new password complexity and mismatch prevention.
    - Records the change time (`password_changed_at`), so login tokens issued before the change stop working. The user is signed out and asked to sign in again.
+
+### Increment 3 Core Features (Listings, Search and Viewing Appointments)
+1. **Property and Room Listing Management (Landlord, `/landlord/listings`):**
+   - Create, edit and delete properties: name, classification, address, barangay, gender restriction, curfew and house rules (FR-007).
+   - Add, edit and delete rooms under a property: room type (Single, Shared, Bedspace), capacity, vacant slots, monthly rate, security deposit, description and amenities (Wi-Fi, aircon, private bathroom, kitchen access) (FR-008, FR-010).
+   - Change a room's status to Available, Fully Occupied or Under Maintenance. Only Available rooms appear in student search (FR-011).
+   - Landlords can only see and change their own properties and rooms.
+2. **Room Search and Filters (Student, `/student/search`):**
+   - Keyword search on property name, address and barangay (FR-013).
+   - Filters for price range, room type, gender restriction and amenities, plus sorting by price (FR-014).
+3. **Viewing Appointments:**
+   - Students book a viewing for a room with a date (up to 60 days ahead), a fixed time slot and optional notes (FR-020).
+   - Landlords see requests at `/landlord/appointments` and confirm or decline them, then mark confirmed visits as completed (FR-021).
+   - Students track and cancel their requests at `/student/appointments` (FR-022).
+   - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024).
+4. **Dashboards:** The student and landlord dashboards show real counts (properties, rooms, pending and active viewing requests) and link to the new pages.
+
+Not included in Increment 3 (planned for later): room photo uploads with Cloudinary (FR-009), Google Maps location, map and distance features (FR-012, FR-015 to FR-017).
 
 ---
 
@@ -157,16 +178,39 @@ cd backend
 
 ### Protected Role-Based Endpoints
 - `GET /api/student/dashboard` - Retrieve student-specific metrics and profile (*Requires `ROLE_STUDENT`*)
-- `GET /api/landlord/dashboard` - Retrieve landlord properties and inquiries (*Requires `ROLE_LANDLORD`*)
+- `GET /api/landlord/dashboard` - Retrieve landlord property, room and viewing request counts (*Requires `ROLE_LANDLORD`*)
 - `GET /api/admin/dashboard` - Retrieve system health and user counts (*Requires `ROLE_ADMIN`*)
 - `GET /api/admin/users` - Retrieve complete registered user directory (*Requires `ROLE_ADMIN`*)
 - `PATCH /api/admin/users/{id}/toggle-status` - Activate or deactivate an account (*Requires `ROLE_ADMIN`*)
+
+### Listing Endpoints (*Requires `ROLE_LANDLORD`*)
+- `GET /api/landlord/properties` - List my properties with their rooms
+- `POST /api/landlord/properties` - Create a property
+- `PUT /api/landlord/properties/{id}` - Update a property
+- `DELETE /api/landlord/properties/{id}` - Delete a property and its rooms
+- `POST /api/landlord/properties/{id}/rooms` - Add a room to a property
+- `PUT /api/landlord/rooms/{id}` - Update a room
+- `PATCH /api/landlord/rooms/{id}/status` - Change a room's availability status
+- `DELETE /api/landlord/rooms/{id}` - Delete a room
+
+### Search and Appointment Endpoints
+- `GET /api/student/rooms` - Search available rooms with keyword, price, type, gender, amenity and sort parameters (*Requires `ROLE_STUDENT`*)
+- `GET /api/student/rooms/{id}` - Get one room's details (*Requires `ROLE_STUDENT`*)
+- `GET /api/student/appointments/time-slots` - List the bookable time slots (*Requires `ROLE_STUDENT`*)
+- `POST /api/student/appointments` - Request a viewing (*Requires `ROLE_STUDENT`*)
+- `GET /api/student/appointments` - List my viewing requests (*Requires `ROLE_STUDENT`*)
+- `PATCH /api/student/appointments/{id}/cancel` - Cancel my viewing request (*Requires `ROLE_STUDENT`*)
+- `GET /api/landlord/appointments` - List viewing requests for my rooms (*Requires `ROLE_LANDLORD`*)
+- `PATCH /api/landlord/appointments/{id}/confirm` - Confirm a pending request (*Requires `ROLE_LANDLORD`*)
+- `PATCH /api/landlord/appointments/{id}/decline` - Decline a pending request (*Requires `ROLE_LANDLORD`*)
+- `PATCH /api/landlord/appointments/{id}/complete` - Mark a confirmed visit as completed (*Requires `ROLE_LANDLORD`*)
 
 ---
 
 ## 7. Project Documentation
 - **Software Requirements Specification (SRS):** Prepared using CIT-U IT342 SRS specification.
-- **Project Increment 2 Completion Report:** Saved in [`docs/Increment-2-Completion-Report.pdf`](docs/Increment-2-Completion-Report.pdf) with full CRUD operation matrices, database models, file references, validation business rules, and high-resolution interface verification screenshots.
+- **Project Increment 2 Completion Report:** [`docs/Increment-2-Completion-Report.pdf`](docs/Increment-2-Completion-Report.pdf)
+- **Project Increment 3 Completion Report:** [`docs/Increment-3-Completion-Report.pdf`](docs/Increment-3-Completion-Report.pdf)
 
 ---
 

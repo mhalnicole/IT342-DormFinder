@@ -13,6 +13,10 @@ import UserProfile from './pages/UserProfile';
 import Unauthorized from './pages/Unauthorized';
 import StudentDashboard from './pages/student/StudentDashboard';
 import LandlordDashboard from './pages/landlord/LandlordDashboard';
+import MyListings from './pages/landlord/MyListings';
+import LandlordAppointments from './pages/landlord/LandlordAppointments';
+import SearchRooms from './pages/student/SearchRooms';
+import MyAppointments from './pages/student/MyAppointments';
 import AdminDashboard from './pages/admin/AdminDashboard';
 
 function HomeRedirect() {
@@ -56,12 +60,16 @@ export default function App() {
               <Route element={<ProtectedRoute />}>
                 <Route element={<RoleRoute allowedRoles={['STUDENT']} />}>
                   <Route path="/student/dashboard" element={<StudentDashboard />} />
+                  <Route path="/student/search" element={<SearchRooms />} />
+                  <Route path="/student/appointments" element={<MyAppointments />} />
                 </Route>
               </Route>
 
               <Route element={<ProtectedRoute />}>
                 <Route element={<RoleRoute allowedRoles={['LANDLORD']} />}>
                   <Route path="/landlord/dashboard" element={<LandlordDashboard />} />
+                  <Route path="/landlord/listings" element={<MyListings />} />
+                  <Route path="/landlord/appointments" element={<LandlordAppointments />} />
                 </Route>
               </Route>
 

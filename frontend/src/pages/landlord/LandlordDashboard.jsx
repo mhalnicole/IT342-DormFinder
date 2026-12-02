@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import {
-  Building, PlusCircle, CheckCircle2, AlertTriangle, Users, BedDouble, Calendar,
+  Building, PlusCircle, CheckCircle2, AlertTriangle, BedDouble, Calendar,
   User, Phone, MapPin, Edit3, Save, X, KeyRound, Lock, AlertCircle
 } from 'lucide-react';
 
@@ -23,14 +24,15 @@ export default function LandlordDashboard() {
   const { user } = useAuth();
   const [loading, setLoading]     = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
+  const [stats, setStats]         = useState(null);
 
   const [isEditing, setIsEditing] = useState(false);
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
     phoneNumber: user?.phoneNumber || '',
-    businessPermitNo: user?.profile?.businessPermitNo || 'BP-CEBU-2026-9041',
-    officeAddress: user?.profile?.officeAddress || '142 N. Bacalso Ave, Sambag 1, Cebu City',
+    businessPermitNo: user?.profile?.businessPermitNo || '',
+    officeAddress: user?.profile?.officeAddress || '',
   });
   const [profileSuccess, setProfileSuccess] = useState('');
   const [profileError, setProfileError] = useState('');
@@ -48,7 +50,8 @@ export default function LandlordDashboard() {
   useEffect(() => {
     async function loadData() {
       try {
-        await api.get('/landlord/dashboard');
+        const dashboardRes = await api.get('/landlord/dashboard');
+        setStats(dashboardRes.data);
         const profileRes = await api.get('/users/profile');
         if (profileRes && profileRes.success && profileRes.data) {
           const d = profileRes.data;
@@ -68,6 +71,15 @@ export default function LandlordDashboard() {
     }
     loadData();
   }, []);
+
+  let propertyCount = 0;
+  let roomCount = 0;
+  let pendingCount = 0;
+  if (stats) {
+    propertyCount = stats.totalProperties;
+    roomCount = stats.totalRooms;
+    pendingCount = stats.pendingViewingAppointments;
+  }
 
   const handleProfileSave = async (e) => {
     e.preventDefault();
@@ -170,7 +182,7 @@ export default function LandlordDashboard() {
             ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#10b981', fontWeight: 800, fontSize: 14 }}><CheckCircle2 size={16}/>Verified Landlord</span>
             : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#f59e0b', fontWeight: 800, fontSize: 14 }}><AlertTriangle size={16}/>Pending Review</span>}
           <div className="font-mono" style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 4 }}>
-            {profileForm.businessPermitNo || 'BP-CEBU-2026-9041'}
+            {profileForm.businessPermitNo || 'No permit number yet'}
           </div>
         </div>
       </div>
@@ -201,70 +213,57 @@ export default function LandlordDashboard() {
               iconBg="rgba(245,158,11,0.12)"
               iconColor="#f59e0b"
               label="Listed Properties"
-              value="0"
+              value={String(propertyCount)}
               sub="Registered buildings"
             />
             <StatCard
               icon={<BedDouble size={22}/>}
               iconBg="rgba(59,130,246,0.12)"
               iconColor="#3b82f6"
-              label="Room Units / Beds"
-              value="0"
-              sub="Total capacity"
+              label="Room Listings"
+              value={String(roomCount)}
+              sub="Across all properties"
             />
             <StatCard
               icon={<Calendar size={22}/>}
               iconBg="rgba(16,185,129,0.12)"
               iconColor="#10b981"
               label="Viewing Requests"
-              value="0"
-              sub="Pending student visits"
+              value={String(pendingCount)}
+              sub="Waiting for your reply"
               subColor="#10b981"
-            />
-            <StatCard
-              icon={<Users size={22}/>}
-              iconBg="rgba(245,158,11,0.12)"
-              iconColor="#f59e0b"
-              label="Tenant Inquiries"
-              value="0"
-              sub="Current semester"
             />
           </div>
 
           <div className="obsidian-card" style={{ padding: '28px 28px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 20 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
               <div>
                 <h2 style={{ fontSize: 18, fontWeight: 800, color: '#f8fafc', marginBottom: 4 }}>
                   Property &amp; Room Inventory
                 </h2>
                 <p style={{ fontSize: 13, color: '#94a3b8' }}>
-                  Register and configure boarding houses, room rental rates, and photo galleries
+                  You have {propertyCount} property(ies) with {roomCount} room listing(s).
                 </p>
               </div>
-              <button className="btn-amber" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', fontSize: 13.5 }}>
-                <PlusCircle size={16}/> Add New Property
-              </button>
-            </div>
-
-            <div style={{ borderRadius: 12, padding: '52px 24px', textAlign: 'center', background: '#0a0d14', border: '1px dashed #202d46' }}>
-              <div style={{ display: 'inline-flex', width: 48, height: 48, borderRadius: 12, background: 'rgba(245,158,11,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
-                <Building size={24} color="#f59e0b" />
-              </div>
-              <p style={{ fontWeight: 700, color: '#cbd5e1', fontSize: 14, marginBottom: 4 }}>No properties registered yet.</p>
-              <p style={{ fontSize: 12.5, color: '#64748b', maxWidth: 420, margin: '0 auto' }}>
-                Click "Add New Property" to publish your boarding house address near CIT-U, house rules, and monthly room rates.
-              </p>
+              <Link to="/landlord/listings" className="btn-amber" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', fontSize: 13.5, textDecoration: 'none' }}>
+                <PlusCircle size={16}/> Manage Listings
+              </Link>
             </div>
           </div>
 
           <div className="obsidian-card" style={{ padding: '28px 28px' }}>
-            <h3 style={{ fontSize: 16, fontWeight: 800, color: '#f8fafc', marginBottom: 16 }}>
-              Student Viewing Requests Inbox
-            </h3>
-            <div style={{ borderRadius: 12, padding: '36px 24px', textAlign: 'center', background: '#0a0d14', border: '1px solid #162034' }}>
-              <Calendar size={28} style={{ color: '#64748b', margin: '0 auto 10px' }}/>
-              <p style={{ color: '#94a3b8', fontSize: 13.5, marginBottom: 3, fontWeight: 600 }}>No pending inspection visits at this time.</p>
-              <p style={{ fontSize: 12, color: '#64748b' }}>When students request a room visit, you will be notified here to confirm or reschedule the slot.</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+              <div>
+                <h3 style={{ fontSize: 16, fontWeight: 800, color: '#f8fafc', marginBottom: 4 }}>
+                  Student Viewing Requests
+                </h3>
+                <p style={{ fontSize: 13, color: '#94a3b8' }}>
+                  {pendingCount} request(s) waiting for you to confirm or decline.
+                </p>
+              </div>
+              <Link to="/landlord/appointments" className="btn-emerald" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', fontSize: 13.5, textDecoration: 'none' }}>
+                <Calendar size={16}/> View Requests
+              </Link>
             </div>
           </div>
         </div>
@@ -382,7 +381,7 @@ export default function LandlordDashboard() {
                 {[
                   { l: 'Landlord Name',        v: `${profileForm.firstName} ${profileForm.lastName}` },
                   { l: 'Email Address',        v: user?.email },
-                  { l: 'Business Permit No.', v: profileForm.businessPermitNo || 'BP-CEBU-2026-9041', mono: true, vc: '#f59e0b' },
+                  { l: 'Business Permit No.', v: profileForm.businessPermitNo || 'No permit number yet', mono: true, vc: '#f59e0b' },
                   { l: 'Mobile Contact',       v: profileForm.phoneNumber || '+63 939 777 8888' },
                   { l: 'Office Address',       v: profileForm.officeAddress || '142 N. Bacalso Ave, Sambag 1, Cebu City' },
                 ].map((r, i, arr) => (
