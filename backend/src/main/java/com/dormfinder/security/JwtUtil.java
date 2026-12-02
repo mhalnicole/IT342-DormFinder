@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -76,5 +78,15 @@ public class JwtUtil {
         } catch (Exception e) {
             return true;
         }
+    }
+
+    public boolean isIssuedBeforePasswordChange(String token, LocalDateTime passwordChangedAt) {
+        if (passwordChangedAt == null) {
+            return false;
+        }
+
+        Date issuedAt = extractClaim(token, Claims::getIssuedAt);
+        Date changedAt = Date.from(passwordChangedAt.atZone(ZoneId.systemDefault()).toInstant());
+        return issuedAt.before(changedAt);
     }
 }

@@ -1,5 +1,7 @@
 package com.dormfinder.config;
 
+import com.dormfinder.entity.User;
+import com.dormfinder.repository.UserRepository;
 import com.dormfinder.security.CustomUserDetailsService;
 import com.dormfinder.security.JwtUtil;
 import jakarta.servlet.FilterChain;
@@ -26,6 +28,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private CustomUserDetailsService userDetailsService;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -39,8 +44,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 if (username != null) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                    User user = userRepository.findByEmail(username).orElse(null);
 
-                    if (jwtUtil.validateToken(jwt, userDetails.getUsername())) {
+                    boolean tokenValid = jwtUtil.validateToken(jwt, userDetails.getUsername());
+                    boolean tokenTooOld = true;
+                    if (user != null) {
+                        tokenTooOld = jwtUtil.isIssuedBeforePasswordChange(jwt, user.getPasswordChangedAt());
+                    }
+
+                    if (tokenValid && !tokenTooOld) {
                         UsernamePasswordAuthenticationToken authentication =
                                 new UsernamePasswordAuthenticationToken(
                                         userDetails,

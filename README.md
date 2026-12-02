@@ -49,7 +49,7 @@ This repository contains the complete, integrated implementation of **Project In
    - Authenticated users can change passwords from their profile or dashboard security tabs.
    - Strictly verifies current password matching against the stored BCrypt hash.
    - Enforces new password complexity and mismatch prevention.
-   - Invalidates previous authentication credentials immediately upon update.
+   - Records the change time (`password_changed_at`), so login tokens issued before the change stop working. The user is signed out and asked to sign in again.
 
 ---
 
