@@ -155,7 +155,7 @@ export default function SearchRooms() {
   return (
     <>
       <form onSubmit={handleSearch}>
-        <PageHero centered title="Find your room near CIT-U" subtitle="Boarding houses and dorms in Sambag, Punta Princesa and Basak">
+        <PageHero centered title="Find your room near CIT-U" subtitle="Search boarding houses and dorms by barangay, street or name">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, maxWidth: 560, margin: '0 auto', background: 'var(--white)', borderRadius: 999, padding: 6 }}>
             <Search size={18} style={{ marginLeft: 12, color: 'var(--text-faint)', flexShrink: 0 }} />
             <input

@@ -59,7 +59,7 @@ export default function Login() {
           Your room near CIT-U starts here.
         </h1>
         <p style={{ color: 'var(--maroon-soft)', fontSize: 15, lineHeight: 1.7, maxWidth: 400, marginBottom: 36 }}>
-          Find boarding houses in Sambag, Punta Princesa and Basak, then book a viewing with the landlord.
+          Find a boarding house or dorm, then book a viewing with the landlord.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
