@@ -2,23 +2,40 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import PageHero from '../../components/PageHero';
 import {
-  GraduationCap, Calendar, Search, Clock, ShieldCheck,
+  Calendar, Search, Clock, ShieldCheck,
   User, Compass, Edit3, Save, X, KeyRound, Lock, CheckCircle2, AlertCircle, Phone
 } from 'lucide-react';
 
 const StatCard = ({ icon, label, value, sub, subColor, iconBg, iconColor }) => (
-  <div className="obsidian-card obsidian-card-hover" style={{ padding: '20px 22px', display: 'flex', alignItems: 'center', gap: 16 }}>
+  <div className="card card-hover" style={{ padding: '20px 22px', display: 'flex', alignItems: 'center', gap: 16 }}>
     <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, color: iconColor, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
       {icon}
     </div>
     <div>
-      <span style={{ display: 'block', fontSize: 10.5, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 3 }}>{label}</span>
-      <div style={{ fontSize: 24, fontWeight: 900, color: '#f8fafc', lineHeight: 1 }}>{value}</div>
-      <span style={{ fontSize: 11.5, color: subColor || '#94a3b8', marginTop: 3, display: 'block', fontWeight: 600 }}>{sub}</span>
+      <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 3 }}>{label}</span>
+      <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--ink)', lineHeight: 1 }}>{value}</div>
+      <span style={{ fontSize: 11.5, color: subColor || 'var(--text-muted)', marginTop: 3, display: 'block', fontWeight: 600 }}>{sub}</span>
     </div>
   </div>
 );
+
+function findNextViewing(appointments) {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const today = now.getFullYear() + '-' + month + '-' + day;
+  let next = null;
+  for (const appointment of appointments) {
+    if (appointment.status !== 'CONFIRMED') continue;
+    if (appointment.preferredDate < today) continue;
+    if (next === null || appointment.preferredDate < next.preferredDate) {
+      next = appointment;
+    }
+  }
+  return next;
+}
 
 export default function StudentDashboard() {
   const { user } = useAuth();
@@ -26,6 +43,7 @@ export default function StudentDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab]     = useState('overview');
   const [stats, setStats]             = useState(null);
+  const [nextViewing, setNextViewing] = useState(null);
   const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -55,6 +73,8 @@ export default function StudentDashboard() {
       try {
         const dashboardRes = await api.get('/student/dashboard');
         setStats(dashboardRes.data);
+        const appointmentsRes = await api.get('/student/appointments');
+        setNextViewing(findNextViewing(appointmentsRes.data));
         const profileRes = await api.get('/users/profile');
         if (profileRes && profileRes.success && profileRes.data) {
           const d = profileRes.data;
@@ -147,8 +167,8 @@ export default function StudentDashboard() {
   };
 
   const tabs = [
-    { key: 'overview', icon: <Compass size={15}/>, label: 'Overview & Search' },
-    { key: 'profile',  icon: <User    size={15}/>, label: 'Student Profile & Security' },
+    { key: 'overview', icon: <Compass size={15}/>, label: 'Overview' },
+    { key: 'profile',  icon: <User    size={15}/>, label: 'Profile & Security' },
   ];
   const nearby = ['Sambag 1', 'Sambag 2', 'Punta Princesa', 'Basak San Nicolas'];
 
@@ -164,370 +184,347 @@ export default function StudentDashboard() {
   let viewingCount = 0;
   let verificationText = 'Not Verified';
   let verificationSub = 'School ID not yet verified';
-  let verificationColor = '#f59e0b';
+  let verificationColor = 'var(--gold-dark)';
   if (stats) {
     viewingCount = stats.activeViewingRequests;
     if (stats.verifiedEnrollment) {
       verificationText = 'Verified';
       verificationSub = 'Enrollment verified';
-      verificationColor = '#10b981';
+      verificationColor = 'var(--success)';
     }
   }
 
+  let heroSubtitle = 'You have no active viewing requests yet.';
+  if (viewingCount === 1) {
+    heroSubtitle = 'You have 1 active viewing request.';
+  }
+  if (viewingCount > 1) {
+    heroSubtitle = 'You have ' + viewingCount + ' active viewing requests.';
+  }
+
+  let nextViewingText = 'None yet';
+  let nextViewingSub = 'Book a viewing from Find Rooms';
+  if (nextViewing) {
+    nextViewingText = nextViewing.preferredDate;
+    nextViewingSub = nextViewing.timeSlot + ' | ' + nextViewing.propertyName;
+  }
+
+  function tabStyle(key) {
+    const style = {
+      display: 'flex', alignItems: 'center', gap: 8, padding: '9px 18px', borderRadius: 999,
+      fontSize: 13, fontWeight: 700, cursor: 'pointer', border: '1px solid var(--line-strong)',
+      background: 'var(--white)', color: 'var(--ink-soft)',
+    };
+    if (activeTab === key) {
+      style.background = 'var(--maroon)';
+      style.color = 'var(--white)';
+      style.border = '1px solid var(--maroon)';
+    }
+    return style;
+  }
+
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 20px', background: '#0a0d14' }}>
-      <div className="obsidian-card slate-grid" style={{
-        padding: '34px 38px', marginBottom: 28, background: '#0e1628', border: '1px solid #1f3050',
-        display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between'
-      }}>
-        <div>
-          <span className="pill-badge pill-emerald" style={{ marginBottom: 14 }}>
-            <GraduationCap size={13}/> Student Tenant Portal
-          </span>
-          <h1 style={{ fontSize: 32, fontWeight: 900, color: '#f8fafc', lineHeight: 1.2, letterSpacing: '-0.025em', marginBottom: 8 }}>
-            Welcome back, <span style={{ color: '#10b981' }}>{profileForm.firstName || user?.firstName}!</span>
-          </h1>
-          <p style={{ fontSize: 14, color: '#94a3b8', maxWidth: 480, lineHeight: 1.6 }}>
-            Explore accredited boarding houses, verify amenities, and schedule in-person room inspections near CIT-U campus.
-          </p>
+    <>
+      <PageHero centered title={'Welcome back, ' + (profileForm.firstName || user?.firstName)} subtitle={heroSubtitle}>
+        <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', gap: 6, maxWidth: 560, margin: '0 auto', background: 'var(--white)', borderRadius: 999, padding: 6 }}>
+          <Search size={18} style={{ marginLeft: 12, color: 'var(--text-faint)', flexShrink: 0 }} />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Barangay, street or boarding house name"
+            aria-label="Search rooms"
+            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14.5, padding: '8px 4px', background: 'transparent', color: 'var(--ink)', fontFamily: 'inherit' }}
+          />
+          <button type="submit" className="btn-gold" style={{ padding: '10px 22px', fontSize: 14 }}>Search</button>
+        </form>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, justifyContent: 'center' }}>
+          {nearby.map(n => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => goToSearch(n)}
+              style={{ padding: '5px 14px', borderRadius: 999, background: 'var(--maroon-dark)', border: '1px solid rgba(245, 217, 140, 0.35)', color: 'var(--gold-light)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      </PageHero>
+
+      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '28px 24px 48px' }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
+          {tabs.map(t => (
+            <button key={t.key} onClick={() => setActiveTab(t.key)} style={tabStyle(t.key)}>
+              {t.icon}{t.label}
+            </button>
+          ))}
         </div>
 
-        <div style={{ background: '#131e34', border: '1px solid #24385e', borderRadius: 14, padding: '16px 24px', textAlign: 'right', flexShrink: 0 }}>
-          <span style={{ display: 'block', fontSize: 10.5, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>
-            Enrolled Student ID
-          </span>
-          <span className="font-mono" style={{ fontSize: 20, fontWeight: 800, color: '#10b981', letterSpacing: '0.04em' }}>
-            {user?.profile?.studentIdNumber || 'Not provided'}
-          </span>
-          <div style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 3, fontWeight: 600 }}>
-            {profileForm.course || 'BSIT'} · Year {profileForm.yearLevel || 3}
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', gap: 6, marginBottom: 24, padding: 4, borderRadius: 12, background: '#111726', border: '1px solid #1c273e', width: 'fit-content' }}>
-        {tabs.map(t => (
-          <button
-            key={t.key}
-            onClick={() => setActiveTab(t.key)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 8, padding: '9px 20px', borderRadius: 9,
-              fontSize: 13, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s ease',
-              ...(activeTab === t.key
-                ? { background: '#10b981', color: '#ffffff', border: 'none', boxShadow: '0 2px 10px rgba(16,185,129,0.3)' }
-                : { background: 'transparent', color: '#64748b', border: 'none' })
-            }}
-          >
-            {t.icon}{t.label}
-          </button>
-        ))}
-      </div>
-
-      {activeTab === 'overview' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16 }}>
-            <StatCard
-              icon={<Calendar size={22}/>}
-              iconBg="rgba(16,185,129,0.12)"
-              iconColor="#10b981"
-              label="Viewing Requests"
-              value={String(viewingCount)}
-              sub="Pending or confirmed"
-            />
-            <StatCard
-              icon={<ShieldCheck size={22}/>}
-              iconBg="rgba(16,185,129,0.12)"
-              iconColor={verificationColor}
-              label="Account Verification"
-              value={verificationText}
-              sub={verificationSub}
-              subColor={verificationColor}
-            />
-          </div>
-
-          <div className="obsidian-card" style={{ padding: '28px 28px' }}>
-            <div style={{ marginBottom: 18 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 800, color: '#f8fafc', marginBottom: 4 }}>
-                Search Boarding Houses &amp; Dorms Near CIT-U
-              </h2>
-              <p style={{ fontSize: 13, color: '#94a3b8' }}>
-                Search by room name, street, or barangay. More filters are on the Find Rooms page.
-              </p>
+        {activeTab === 'overview' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16 }}>
+              <StatCard
+                icon={<Calendar size={22}/>}
+                iconBg="var(--maroon-soft)"
+                iconColor="var(--maroon)"
+                label="Active viewings"
+                value={String(viewingCount)}
+                sub="Pending or confirmed"
+              />
+              <StatCard
+                icon={<Clock size={22}/>}
+                iconBg="var(--gold-soft)"
+                iconColor="var(--gold-dark)"
+                label="Next viewing"
+                value={nextViewingText}
+                sub={nextViewingSub}
+              />
+              <StatCard
+                icon={<ShieldCheck size={22}/>}
+                iconBg="var(--success-soft)"
+                iconColor={verificationColor}
+                label="Account"
+                value={verificationText}
+                sub={verificationSub}
+                subColor={verificationColor}
+              />
             </div>
 
-            <form onSubmit={handleSearch} style={{ display: 'flex', gap: 10 }}>
-              <div style={{ position: 'relative', flex: 1 }}>
-                <Search size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }}/>
-                <input
-                  type="text"
-                  placeholder="Enter street, landmark, or barangay (e.g., Sambag 1, Sambag 2)..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="slate-input slate-input-icon"
-                  style={{ padding: '12px 14px 12px 42px', fontSize: 13.5 }}
-                />
+            <div className="card" style={{ padding: '24px 26px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+              <div>
+                <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)', marginBottom: 4 }}>Room viewing appointments</h2>
+                <p style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>See the status of your requests or cancel one you no longer need.</p>
               </div>
-              <button type="submit" className="btn-emerald" style={{ padding: '0 28px', fontSize: 14 }}>Search</button>
-            </form>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 16, alignItems: 'center' }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>Nearby barangays:</span>
-              {nearby.map(n => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => goToSearch(n)}
-                  style={{
-                    padding: '5px 14px', borderRadius: 20, background: '#162034', border: '1px solid #233454',
-                    color: '#94a3b8', fontSize: 12, fontWeight: 600, cursor: 'pointer'
-                  }}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="obsidian-card" style={{ padding: '28px 28px' }}>
-            <h3 style={{ fontSize: 16, fontWeight: 800, color: '#f8fafc', marginBottom: 16 }}>
-              Room Viewing Appointments
-            </h3>
-            <div style={{ borderRadius: 12, padding: '32px 24px', textAlign: 'center', background: '#0a0d14', border: '1px dashed #202d46' }}>
-              <div style={{ display: 'inline-flex', width: 48, height: 48, borderRadius: 12, background: 'rgba(16,185,129,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
-                <Clock size={24} color="#10b981" />
-              </div>
-              <p style={{ fontWeight: 700, color: '#cbd5e1', fontSize: 14, marginBottom: 12 }}>
-                You have {viewingCount} pending or confirmed viewing request(s).
-              </p>
-              <Link to="/student/appointments" className="btn-emerald" style={{ padding: '9px 18px', fontSize: 13, textDecoration: 'none', display: 'inline-block' }}>
+              <Link to="/student/appointments" className="btn-primary" style={{ padding: '10px 20px', fontSize: 13.5, textDecoration: 'none', display: 'inline-block' }}>
                 View My Viewings
               </Link>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {activeTab === 'profile' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 24 }}>
-          <div className="obsidian-card" style={{ padding: '32px 30px', background: '#111726' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, paddingBottom: 16, borderBottom: '1px solid #1c273e' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
-                  <User size={22} />
-                </div>
-                <div>
-                  <h2 style={{ fontSize: 17, fontWeight: 900, color: '#f8fafc' }}>Student Profile</h2>
-                  <p style={{ fontSize: 12, color: '#64748b' }}>View and modify enrollment data</p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => { setIsEditing(!isEditing); setProfileSuccess(''); setProfileError(''); }}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8,
-                  background: isEditing ? '#1f2d48' : 'rgba(16,185,129,0.1)',
-                  color: isEditing ? '#94a3b8' : '#10b981',
-                  border: isEditing ? '1px solid #2a3d60' : '1px solid rgba(16,185,129,0.3)',
-                  fontSize: 12, fontWeight: 700, cursor: 'pointer'
-                }}
-              >
-                {isEditing ? <><X size={14}/> Cancel</> : <><Edit3 size={14}/> Edit Profile</>}
-              </button>
-            </div>
-
-            {profileSuccess && (
-              <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399', fontSize: 12.5 }}>
-                <CheckCircle2 size={15} /> <span>{profileSuccess}</span>
-              </div>
-            )}
-
-            {profileError && (
-              <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171', fontSize: 12.5 }}>
-                <AlertCircle size={15} /> <span>{profileError}</span>
-              </div>
-            )}
-
-            {isEditing ? (
-              <form onSubmit={handleProfileSave}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>First Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={profileForm.firstName}
-                      onChange={e => setProfileForm({ ...profileForm, firstName: e.target.value })}
-                      className="slate-input"
-                    />
+        {activeTab === 'profile' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 24 }}>
+            <div className="card" style={{ padding: '32px 30px', background: 'var(--white)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--maroon-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--maroon)' }}>
+                    <User size={22} />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>Last Name</label>
+                    <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Student Profile</h2>
+                    <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>View and modify enrollment data</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => { setIsEditing(!isEditing); setProfileSuccess(''); setProfileError(''); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8,
+                    background: isEditing ? 'var(--line)' : 'var(--maroon-soft)',
+                    color: isEditing ? 'var(--text-muted)' : 'var(--maroon)',
+                    border: isEditing ? '1px solid var(--line-strong)' : '1px solid #e3c3c8',
+                    fontSize: 12, fontWeight: 700, cursor: 'pointer'
+                  }}
+                >
+                  {isEditing ? <><X size={14}/> Cancel</> : <><Edit3 size={14}/> Edit Profile</>}
+                </button>
+              </div>
+
+              {profileSuccess && (
+                <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: 'var(--maroon-soft)', border: '1px solid #e3c3c8', color: 'var(--maroon)', fontSize: 12.5 }}>
+                  <CheckCircle2 size={15} /> <span>{profileSuccess}</span>
+                </div>
+              )}
+
+              {profileError && (
+                <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: 'var(--danger-soft)', border: '1px solid #f3c4bf', color: 'var(--danger)', fontSize: 12.5 }}>
+                  <AlertCircle size={15} /> <span>{profileError}</span>
+                </div>
+              )}
+
+              {isEditing ? (
+                <form onSubmit={handleProfileSave}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>First Name</label>
+                      <input
+                        type="text"
+                        required
+                        value={profileForm.firstName}
+                        onChange={e => setProfileForm({ ...profileForm, firstName: e.target.value })}
+                        className="text-input"
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Last Name</label>
+                      <input
+                        type="text"
+                        required
+                        value={profileForm.lastName}
+                        onChange={e => setProfileForm({ ...profileForm, lastName: e.target.value })}
+                        className="text-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: 14 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Mobile Contact</label>
                     <input
                       type="text"
                       required
-                      value={profileForm.lastName}
-                      onChange={e => setProfileForm({ ...profileForm, lastName: e.target.value })}
-                      className="slate-input"
+                      value={profileForm.phoneNumber}
+                      onChange={e => setProfileForm({ ...profileForm, phoneNumber: e.target.value })}
+                      className="text-input"
+                    />
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12, marginBottom: 14 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Academic Program</label>
+                      <input
+                        type="text"
+                        value={profileForm.course}
+                        onChange={e => setProfileForm({ ...profileForm, course: e.target.value })}
+                        className="text-input"
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Year Level</label>
+                      <select
+                        value={profileForm.yearLevel}
+                        onChange={e => setProfileForm({ ...profileForm, yearLevel: Number(e.target.value) })}
+                        className="text-input"
+                      >
+                        {[1, 2, 3, 4, 5].map(y => <option key={y} value={y}>Year {y}</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: 20 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Emergency Contact</label>
+                    <input
+                      type="text"
+                      value={profileForm.emergencyContact}
+                      onChange={e => setProfileForm({ ...profileForm, emergencyContact: e.target.value })}
+                      className="text-input"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingProfile}
+                    className="btn-primary"
+                    style={{ width: '100%', padding: '10px 16px', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+                  >
+                    <Save size={15} />
+                    <span>{savingProfile ? 'Saving...' : 'Save Profile Changes'}</span>
+                  </button>
+                </form>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  {[
+                    { l: 'Full Name',         v: `${profileForm.firstName} ${profileForm.lastName}` },
+                    { l: 'Email Address',     v: user?.email },
+                    { l: 'Student ID Number', v: user?.profile?.studentIdNumber || 'Not provided', mono: true, vc: 'var(--maroon)' },
+                    { l: 'Mobile Contact',    v: profileForm.phoneNumber || '+63 928 333 4444' },
+                    { l: 'Academic Program',  v: profileForm.course || 'BS Information Technology' },
+                    { l: 'Year Level',        v: `Year ${profileForm.yearLevel || 3}` },
+                    { l: 'Emergency Contact', v: profileForm.emergencyContact || 'Not provided' },
+                  ].map((r, i, arr) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < arr.length - 1 ? '1px solid var(--surface-soft)' : 'none' }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)' }}>{r.l}</span>
+                      <span className={r.mono ? 'font-mono' : ''} style={{ fontSize: 13, fontWeight: 700, color: r.vc || 'var(--ink)' }}>{r.v}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="card" style={{ padding: '32px 30px', background: 'var(--white)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 22, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
+                <div style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--maroon-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--maroon)' }}>
+                  <KeyRound size={22} />
+                </div>
+                <div>
+                  <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Change Password</h2>
+                  <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>Update account access password</p>
+                </div>
+              </div>
+
+              {passwordSuccess && (
+                <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: 'var(--maroon-soft)', border: '1px solid #e3c3c8', color: 'var(--maroon)', fontSize: 12.5 }}>
+                  <CheckCircle2 size={15} /> <span>{passwordSuccess}</span>
+                </div>
+              )}
+
+              {passwordError && (
+                <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: 'var(--danger-soft)', border: '1px solid #f3c4bf', color: 'var(--danger)', fontSize: 12.5 }}>
+                  <AlertCircle size={15} /> <span>{passwordError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handlePasswordChange}>
+                <div style={{ marginBottom: 14 }}>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Current Password</label>
+                  <div style={{ position: 'relative' }}>
+                    <Lock size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
+                    <input
+                      type="password"
+                      required
+                      value={passwordForm.currentPassword}
+                      onChange={e => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                      placeholder="Enter current password"
+                      className="text-input text-input-icon"
                     />
                   </div>
                 </div>
 
                 <div style={{ marginBottom: 14 }}>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>Mobile Contact</label>
-                  <input
-                    type="text"
-                    required
-                    value={profileForm.phoneNumber}
-                    onChange={e => setProfileForm({ ...profileForm, phoneNumber: e.target.value })}
-                    className="slate-input"
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12, marginBottom: 14 }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>Academic Program</label>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>New Password</label>
+                  <div style={{ position: 'relative' }}>
+                    <KeyRound size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
                     <input
-                      type="text"
-                      value={profileForm.course}
-                      onChange={e => setProfileForm({ ...profileForm, course: e.target.value })}
-                      className="slate-input"
+                      type="password"
+                      required
+                      value={passwordForm.newPassword}
+                      onChange={e => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                      placeholder="Min. 8 characters"
+                      className="text-input text-input-icon"
                     />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>Year Level</label>
-                    <select
-                      value={profileForm.yearLevel}
-                      onChange={e => setProfileForm({ ...profileForm, yearLevel: Number(e.target.value) })}
-                      className="slate-input"
-                    >
-                      {[1, 2, 3, 4, 5].map(y => <option key={y} value={y}>Year {y}</option>)}
-                    </select>
                   </div>
                 </div>
 
                 <div style={{ marginBottom: 20 }}>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>Emergency Contact</label>
-                  <input
-                    type="text"
-                    value={profileForm.emergencyContact}
-                    onChange={e => setProfileForm({ ...profileForm, emergencyContact: e.target.value })}
-                    className="slate-input"
-                  />
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Confirm New Password</label>
+                  <div style={{ position: 'relative' }}>
+                    <Lock size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
+                    <input
+                      type="password"
+                      required
+                      value={passwordForm.confirmPassword}
+                      onChange={e => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                      placeholder="Repeat new password"
+                      className="text-input text-input-icon"
+                    />
+                  </div>
                 </div>
 
                 <button
                   type="submit"
-                  disabled={savingProfile}
-                  className="btn-emerald"
+                  disabled={savingPassword}
+                  className="btn-primary"
                   style={{ width: '100%', padding: '10px 16px', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                 >
-                  <Save size={15} />
-                  <span>{savingProfile ? 'Saving...' : 'Save Profile Changes'}</span>
+                  <KeyRound size={15} />
+                  <span>{savingPassword ? 'Updating...' : 'Update Password'}</span>
                 </button>
               </form>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {[
-                  { l: 'Full Name',         v: `${profileForm.firstName} ${profileForm.lastName}` },
-                  { l: 'Email Address',     v: user?.email },
-                  { l: 'Student ID Number', v: user?.profile?.studentIdNumber || 'Not provided', mono: true, vc: '#10b981' },
-                  { l: 'Mobile Contact',    v: profileForm.phoneNumber || '+63 928 333 4444' },
-                  { l: 'Academic Program',  v: profileForm.course || 'BS Information Technology' },
-                  { l: 'Year Level',        v: `Year ${profileForm.yearLevel || 3}` },
-                  { l: 'Emergency Contact', v: profileForm.emergencyContact || 'Not provided' },
-                ].map((r, i, arr) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < arr.length - 1 ? '1px solid #162034' : 'none' }}>
-                    <span style={{ fontSize: 11.5, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{r.l}</span>
-                    <span className={r.mono ? 'font-mono' : ''} style={{ fontSize: 13, fontWeight: 700, color: r.vc || '#f8fafc' }}>{r.v}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="obsidian-card" style={{ padding: '32px 30px', background: '#111726' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 22, paddingBottom: 16, borderBottom: '1px solid #1c273e' }}>
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
-                <KeyRound size={22} />
-              </div>
-              <div>
-                <h2 style={{ fontSize: 17, fontWeight: 900, color: '#f8fafc' }}>Change Password</h2>
-                <p style={{ fontSize: 12, color: '#64748b' }}>Update account access password</p>
-              </div>
             </div>
-
-            {passwordSuccess && (
-              <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399', fontSize: 12.5 }}>
-                <CheckCircle2 size={15} /> <span>{passwordSuccess}</span>
-              </div>
-            )}
-
-            {passwordError && (
-              <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171', fontSize: 12.5 }}>
-                <AlertCircle size={15} /> <span>{passwordError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handlePasswordChange}>
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>Current Password</label>
-                <div style={{ position: 'relative' }}>
-                  <Lock size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-                  <input
-                    type="password"
-                    required
-                    value={passwordForm.currentPassword}
-                    onChange={e => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                    placeholder="Enter current password"
-                    className="slate-input slate-input-icon"
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>New Password</label>
-                <div style={{ position: 'relative' }}>
-                  <KeyRound size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-                  <input
-                    type="password"
-                    required
-                    value={passwordForm.newPassword}
-                    onChange={e => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                    placeholder="Min. 8 characters"
-                    className="slate-input slate-input-icon"
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: 20 }}>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 5 }}>Confirm New Password</label>
-                <div style={{ position: 'relative' }}>
-                  <Lock size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-                  <input
-                    type="password"
-                    required
-                    value={passwordForm.confirmPassword}
-                    onChange={e => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                    placeholder="Repeat new password"
-                    className="slate-input slate-input-icon"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={savingPassword}
-                className="btn-emerald"
-                style={{ width: '100%', padding: '10px 16px', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
-              >
-                <KeyRound size={15} />
-                <span>{savingPassword ? 'Updating...' : 'Update Password'}</span>
-              </button>
-            </form>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 }
