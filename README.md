@@ -57,20 +57,20 @@ This repository contains the integrated implementation of **Project Increment 1 
 ### Increment 3 Core Features (Listings, Search and Viewing Appointments)
 1. **Property and Room Listing Management (Landlord, `/landlord/listings`):**
    - Create, edit and delete properties: name, classification, address, barangay, gender restriction, curfew and house rules (FR-007).
-   - Add, edit and delete rooms under a property: room type (Single, Shared, Bedspace), capacity, vacant slots, monthly rate, security deposit, description and amenities (Wi-Fi, aircon, private bathroom, kitchen access) (FR-008, FR-010).
-   - Change a room's status to Available, Fully Occupied or Under Maintenance. Only Available rooms appear in student search (FR-011).
+   - Add, edit and delete rooms under a property: room type (Single, Shared, Bedspace), capacity, vacant slots, monthly rate, security deposit, description and amenities (Wi-Fi, aircon, private bathroom, kitchen access) (FR-008). Editing rates and descriptions and deleting rooms is covered by FR-011.
+   - Change a room's status to Available, Fully Occupied or Under Maintenance. Only Available rooms appear in student search (FR-010).
    - Landlords can only see and change their own properties and rooms.
 2. **Room Search and Filters (Student, `/student/search`):**
    - Keyword search on property name, address and barangay (FR-013).
-   - Filters for price range, room type, gender restriction and amenities, plus sorting by price (FR-014).
+   - Filters for price range, room type, gender restriction and amenities (FR-014). Sorting by price is part of FR-018 (partial).
 3. **Viewing Appointments:**
    - Students book a viewing for a room with a date (up to 60 days ahead), a fixed time slot and optional notes (FR-020).
    - Landlords see requests at `/landlord/appointments` and confirm or decline them, then mark confirmed visits as completed (FR-021).
    - Students track and cancel their requests at `/student/appointments` (FR-022).
-   - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024).
+   - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024, partial: booked slots are not yet hidden in the picker).
 4. **Dashboards:** The student and landlord dashboards show real counts (properties, rooms, pending and active viewing requests) and link to the new pages.
 
-Not included in Increment 3 (planned for later): room photo uploads with Cloudinary (FR-009), Google Maps location, map and distance features (FR-012, FR-015 to FR-017).
+Not included in Increment 3 (planned for later): room photo upload and ordering with Cloudinary (FR-009, FR-012), and Google Maps geocoding, map and distance features (FR-015 to FR-017).
 
 ---
 
