@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { Mail, ArrowRight, AlertCircle, CheckCircle2, KeyRound, ArrowLeft, GraduationCap, Building, Shield } from 'lucide-react';
 
@@ -7,13 +7,12 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState(null);
-  const navigate = useNavigate();
+  const [sentMessage, setSentMessage] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setResult(null);
+    setSentMessage('');
 
     if (!email) {
       setError('Please provide your registered account email.');
@@ -23,8 +22,8 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       const response = await api.post('/auth/forgot-password', { email });
-      if (response && response.success && response.data) {
-        setResult(response.data);
+      if (response && response.success) {
+        setSentMessage(response.message);
       } else {
         throw new Error((response && response.message) || 'Password reset request failed.');
       }
@@ -63,7 +62,7 @@ export default function ForgotPassword() {
             Reset your password
           </h1>
           <p style={{ fontSize: 13.5, color: '#94a3b8', lineHeight: 1.5 }}>
-            Enter your registered DormFinder email address and we will generate a secure, single-use password reset link.
+            Enter your registered DormFinder email address and we will email you a secure, single-use password reset link.
           </p>
         </div>
 
@@ -74,35 +73,25 @@ export default function ForgotPassword() {
           </div>
         )}
 
-        {result ? (
+        {sentMessage ? (
           <div className="obsidian-card" style={{ padding: '28px 24px', background: '#111726', textAlign: 'center' }}>
             <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: '#10b981' }}>
               <CheckCircle2 size={26} />
             </div>
             <h3 style={{ fontSize: 17, fontWeight: 800, color: '#f8fafc', marginBottom: 8 }}>
-              Reset Link Generated!
+              Check Your Email
             </h3>
             <p style={{ fontSize: 13, color: '#94a3b8', lineHeight: 1.6, marginBottom: 20 }}>
-              {result.message}
+              {sentMessage} The link expires in 15 minutes and can only be used once.
             </p>
-
-            <div style={{ background: '#0a0d14', border: '1px solid #1f2d48', borderRadius: 10, padding: '14px 16px', marginBottom: 20, textAlign: 'left' }}>
-              <div style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 4 }}>
-                Active Single-Use Token
-              </div>
-              <div className="font-mono" style={{ fontSize: 12, color: '#10b981', wordBreak: 'break-all' }}>
-                {result.token}
-              </div>
-            </div>
-
-            <button
-              onClick={() => navigate(`/reset-password?token=${encodeURIComponent(result.token)}`)}
+            <Link
+              to="/login"
               className="btn-emerald"
-              style={{ width: '100%', padding: '12px 20px', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+              style={{ width: '100%', padding: '12px 20px', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none' }}
             >
-              <span>Proceed to Reset Password</span>
+              <span>Back to Sign In</span>
               <ArrowRight size={16} />
-            </button>
+            </Link>
           </div>
         ) : (
           <div className="obsidian-card" style={{ padding: '28px 26px', background: '#111726' }}>
@@ -130,9 +119,9 @@ export default function ForgotPassword() {
                 className="btn-emerald"
                 style={{ width: '100%', padding: '12px 20px', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.6 : 1 }}
               >
-                {loading ? 'Generating Token...' : (
+                {loading ? 'Sending Email...' : (
                   <>
-                    <span>Generate Reset Instructions</span>
+                    <span>Send Reset Link</span>
                     <ArrowRight size={16} />
                   </>
                 )}

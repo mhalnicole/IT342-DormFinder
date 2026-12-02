@@ -59,7 +59,6 @@ export default function AdminDashboard() {
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 20px', background: '#0a0d14' }}>
 
-      {/* ── Banner ── */}
       <div className="obsidian-card slate-grid" style={{
         padding: '34px 38px', marginBottom: 28, background: '#0e182e', border: '1px solid #1e3560',
         display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between'
@@ -88,7 +87,6 @@ export default function AdminDashboard() {
         </button>
       </div>
 
-      {/* Action Notification */}
       {actionMsg && (
         <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 18px', borderRadius: 10, background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399', fontSize: 13.5 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><CheckCircle size={16}/>{actionMsg}</div>
@@ -96,7 +94,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* Stat Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16, marginBottom: 26 }}>
         <StatCard
           icon={<Users size={22}/>}
@@ -135,10 +132,8 @@ export default function AdminDashboard() {
         />
       </div>
 
-      {/* User Accounts Management Table */}
       <div className="obsidian-card" style={{ overflow: 'hidden' }}>
         
-        {/* Table Top Bar */}
         <div style={{ padding: '20px 26px', borderBottom: '1px solid #1c273e', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
           <div>
             <h2 style={{ fontSize: 17, fontWeight: 800, color: '#f8fafc', marginBottom: 2 }}>User Accounts Governance</h2>
@@ -157,7 +152,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Table Content */}
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead style={{ background: '#0d1320', borderBottom: '1px solid #1c273e' }}>

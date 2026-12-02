@@ -1,0 +1,386 @@
+import React, { useState, useEffect } from 'react';
+import { Building, Plus, Pencil, Trash2, BedDouble } from 'lucide-react';
+import { api } from '../../services/api';
+import {
+  ROOM_TYPES, GENDERS, ROOM_STATUSES, CLASSIFICATIONS,
+  roomTypeLabel, genderLabel, roomStatusLabel, statusPillClass, formatPeso, amenityList,
+  pageStyle, labelStyle, errorStyle, successStyle, smallButtonStyle, dangerButtonStyle,
+} from '../../utils/labels';
+
+const emptyProperty = {
+  name: '',
+  classification: 'Boarding House',
+  address: '',
+  barangay: '',
+  genderRestriction: 'COED',
+  curfewPolicy: '',
+  houseRules: '',
+};
+
+const emptyRoom = {
+  roomName: '',
+  roomType: 'SHARED',
+  capacity: 2,
+  vacantSlots: 2,
+  monthlyRate: '',
+  securityDeposit: '',
+  description: '',
+  wifi: false,
+  aircon: false,
+  privateBathroom: false,
+  kitchenAccess: false,
+};
+
+export default function MyListings() {
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const [showPropertyForm, setShowPropertyForm] = useState(false);
+  const [propertyForm, setPropertyForm] = useState(emptyProperty);
+  const [editingPropertyId, setEditingPropertyId] = useState(null);
+
+  const [roomPropertyId, setRoomPropertyId] = useState(null);
+  const [roomForm, setRoomForm] = useState(emptyRoom);
+  const [editingRoomId, setEditingRoomId] = useState(null);
+
+  useEffect(() => {
+    loadProperties();
+  }, []);
+
+  async function loadProperties() {
+    try {
+      const res = await api.get('/landlord/properties');
+      setProperties(res.data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function showMessage(message) {
+    setError('');
+    setSuccess(message);
+  }
+
+  function showError(message) {
+    setSuccess('');
+    setError(message);
+  }
+
+  function startAddProperty() {
+    setPropertyForm(emptyProperty);
+    setEditingPropertyId(null);
+    setShowPropertyForm(true);
+  }
+
+  function startEditProperty(property) {
+    setPropertyForm({
+      name: property.name,
+      classification: property.classification,
+      address: property.address,
+      barangay: property.barangay,
+      genderRestriction: property.genderRestriction,
+      curfewPolicy: property.curfewPolicy || '',
+      houseRules: property.houseRules || '',
+    });
+    setEditingPropertyId(property.id);
+    setShowPropertyForm(true);
+  }
+
+  function cancelPropertyForm() {
+    setShowPropertyForm(false);
+    setEditingPropertyId(null);
+  }
+
+  function handlePropertyChange(e) {
+    setPropertyForm({ ...propertyForm, [e.target.name]: e.target.value });
+  }
+
+  async function handlePropertySubmit(e) {
+    e.preventDefault();
+    try {
+      if (editingPropertyId) {
+        await api.put('/landlord/properties/' + editingPropertyId, propertyForm);
+        showMessage('Property updated.');
+      } else {
+        await api.post('/landlord/properties', propertyForm);
+        showMessage('Property created. You can now add rooms to it.');
+      }
+      cancelPropertyForm();
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function handleDeleteProperty(property) {
+    const ok = window.confirm('Delete ' + property.name + ' and all of its rooms?');
+    if (!ok) {
+      return;
+    }
+    try {
+      await api.delete('/landlord/properties/' + property.id);
+      showMessage('Property deleted.');
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  function startAddRoom(propertyId) {
+    setRoomForm(emptyRoom);
+    setEditingRoomId(null);
+    setRoomPropertyId(propertyId);
+  }
+
+  function startEditRoom(propertyId, room) {
+    setRoomForm({
+      roomName: room.roomName,
+      roomType: room.roomType,
+      capacity: room.capacity,
+      vacantSlots: room.vacantSlots,
+      monthlyRate: room.monthlyRate,
+      securityDeposit: room.securityDeposit,
+      description: room.description || '',
+      wifi: room.wifi,
+      aircon: room.aircon,
+      privateBathroom: room.privateBathroom,
+      kitchenAccess: room.kitchenAccess,
+    });
+    setEditingRoomId(room.id);
+    setRoomPropertyId(propertyId);
+  }
+
+  function cancelRoomForm() {
+    setRoomPropertyId(null);
+    setEditingRoomId(null);
+  }
+
+  function handleRoomChange(e) {
+    if (e.target.type === 'checkbox') {
+      setRoomForm({ ...roomForm, [e.target.name]: e.target.checked });
+    } else {
+      setRoomForm({ ...roomForm, [e.target.name]: e.target.value });
+    }
+  }
+
+  async function handleRoomSubmit(e) {
+    e.preventDefault();
+    try {
+      if (editingRoomId) {
+        await api.put('/landlord/rooms/' + editingRoomId, roomForm);
+        showMessage('Room updated.');
+      } else {
+        await api.post('/landlord/properties/' + roomPropertyId + '/rooms', roomForm);
+        showMessage('Room added.');
+      }
+      cancelRoomForm();
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function handleStatusChange(room, newStatus) {
+    try {
+      await api.patch('/landlord/rooms/' + room.id + '/status', { status: newStatus });
+      showMessage(room.roomName + ' is now ' + roomStatusLabel(newStatus) + '.');
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function handleDeleteRoom(room) {
+    const ok = window.confirm('Delete ' + room.roomName + '?');
+    if (!ok) {
+      return;
+    }
+    try {
+      await api.delete('/landlord/rooms/' + room.id);
+      showMessage('Room deleted.');
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  let propertyFormTitle = 'New Property';
+  if (editingPropertyId) {
+    propertyFormTitle = 'Edit Property';
+  }
+
+  let roomFormTitle = 'New Room';
+  if (editingRoomId) {
+    roomFormTitle = 'Edit Room';
+  }
+
+  if (loading) {
+    return <div style={pageStyle}><p style={{ color: '#94a3b8' }}>Loading your listings...</p></div>;
+  }
+
+  return (
+    <div style={pageStyle}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, gap: 12, flexWrap: 'wrap' }}>
+        <div>
+          <h1 style={{ fontSize: 24, fontWeight: 900, color: '#f8fafc' }}>My Listings</h1>
+          <p style={{ fontSize: 13, color: '#94a3b8' }}>Manage your properties, rooms, rates and vacancy status.</p>
+        </div>
+        <button className="btn-emerald" style={{ padding: '10px 18px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }} onClick={startAddProperty}>
+          <Plus size={16} /> Add Property
+        </button>
+      </div>
+
+      {error && <div style={errorStyle}>{error}</div>}
+      {success && <div style={successStyle}>{success}</div>}
+
+      {showPropertyForm && (
+        <form onSubmit={handlePropertySubmit} className="obsidian-card" style={{ padding: 22, marginBottom: 24, background: '#111726' }}>
+          <h2 style={{ fontSize: 16, fontWeight: 800, color: '#f8fafc', marginBottom: 16 }}>{propertyFormTitle}</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+            <div>
+              <label style={labelStyle}>Property Name</label>
+              <input className="slate-input" name="name" value={propertyForm.name} onChange={handlePropertyChange} required />
+            </div>
+            <div>
+              <label style={labelStyle}>Classification</label>
+              <select className="slate-input" name="classification" value={propertyForm.classification} onChange={handlePropertyChange}>
+                {CLASSIFICATIONS.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Complete Address</label>
+              <input className="slate-input" name="address" value={propertyForm.address} onChange={handlePropertyChange} required />
+            </div>
+            <div>
+              <label style={labelStyle}>Barangay</label>
+              <input className="slate-input" name="barangay" value={propertyForm.barangay} onChange={handlePropertyChange} placeholder="e.g., Sambag 2" required />
+            </div>
+            <div>
+              <label style={labelStyle}>Gender Restriction</label>
+              <select className="slate-input" name="genderRestriction" value={propertyForm.genderRestriction} onChange={handlePropertyChange}>
+                {GENDERS.map(g => <option key={g} value={g}>{genderLabel(g)}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Curfew Policy</label>
+              <input className="slate-input" name="curfewPolicy" value={propertyForm.curfewPolicy} onChange={handlePropertyChange} placeholder="e.g., 10:00 PM" />
+            </div>
+          </div>
+          <div style={{ marginTop: 14 }}>
+            <label style={labelStyle}>House Rules</label>
+            <textarea className="slate-input" name="houseRules" rows={3} value={propertyForm.houseRules} onChange={handlePropertyChange} />
+          </div>
+          <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+            <button type="submit" className="btn-emerald" style={{ padding: '10px 18px', fontSize: 13 }}>Save Property</button>
+            <button type="button" style={smallButtonStyle} onClick={cancelPropertyForm}>Cancel</button>
+          </div>
+        </form>
+      )}
+
+      {properties.length === 0 && !showPropertyForm && (
+        <div className="obsidian-card" style={{ padding: 32, textAlign: 'center', background: '#111726' }}>
+          <Building size={32} style={{ color: '#64748b', margin: '0 auto 10px' }} />
+          <p style={{ color: '#94a3b8', fontSize: 14 }}>You have no properties yet. Click Add Property to post your first listing.</p>
+        </div>
+      )}
+
+      {properties.map(property => (
+        <div key={property.id} className="obsidian-card" style={{ padding: 22, marginBottom: 20, background: '#111726' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <div>
+              <h2 style={{ fontSize: 18, fontWeight: 800, color: '#f8fafc' }}>{property.name}</h2>
+              <p style={{ fontSize: 13, color: '#94a3b8', marginTop: 2 }}>{property.classification} | {property.address}, {property.barangay}</p>
+              <p style={{ fontSize: 12.5, color: '#64748b', marginTop: 4 }}>
+                {genderLabel(property.genderRestriction)} | Curfew: {property.curfewPolicy || 'None'}
+              </p>
+              {property.houseRules && <p style={{ fontSize: 12.5, color: '#64748b', marginTop: 4 }}>Rules: {property.houseRules}</p>}
+            </div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+              <button style={smallButtonStyle} onClick={() => startAddRoom(property.id)}><Plus size={12} /> Add Room</button>
+              <button style={smallButtonStyle} onClick={() => startEditProperty(property)}><Pencil size={12} /> Edit</button>
+              <button style={dangerButtonStyle} onClick={() => handleDeleteProperty(property)}><Trash2 size={12} /> Delete</button>
+            </div>
+          </div>
+
+          {roomPropertyId === property.id && (
+            <form onSubmit={handleRoomSubmit} style={{ marginTop: 18, padding: 18, borderRadius: 10, background: '#0a0d14', border: '1px solid #1f2d48' }}>
+              <h3 style={{ fontSize: 14, fontWeight: 800, color: '#f8fafc', marginBottom: 12 }}>{roomFormTitle}</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+                <div>
+                  <label style={labelStyle}>Room Name / No.</label>
+                  <input className="slate-input" name="roomName" value={roomForm.roomName} onChange={handleRoomChange} required />
+                </div>
+                <div>
+                  <label style={labelStyle}>Room Type</label>
+                  <select className="slate-input" name="roomType" value={roomForm.roomType} onChange={handleRoomChange}>
+                    {ROOM_TYPES.map(t => <option key={t} value={t}>{roomTypeLabel(t)}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={labelStyle}>Capacity</label>
+                  <input className="slate-input" type="number" min="1" max="20" name="capacity" value={roomForm.capacity} onChange={handleRoomChange} required />
+                </div>
+                <div>
+                  <label style={labelStyle}>Vacant Slots</label>
+                  <input className="slate-input" type="number" min="0" name="vacantSlots" value={roomForm.vacantSlots} onChange={handleRoomChange} required />
+                </div>
+                <div>
+                  <label style={labelStyle}>Monthly Rate (PHP)</label>
+                  <input className="slate-input" type="number" min="1" step="0.01" name="monthlyRate" value={roomForm.monthlyRate} onChange={handleRoomChange} required />
+                </div>
+                <div>
+                  <label style={labelStyle}>Security Deposit (PHP)</label>
+                  <input className="slate-input" type="number" min="0" step="0.01" name="securityDeposit" value={roomForm.securityDeposit} onChange={handleRoomChange} required />
+                </div>
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <label style={labelStyle}>Description</label>
+                <textarea className="slate-input" name="description" rows={2} value={roomForm.description} onChange={handleRoomChange} />
+              </div>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 12, fontSize: 13, color: '#cbd5e1' }}>
+                <label><input type="checkbox" name="wifi" checked={roomForm.wifi} onChange={handleRoomChange} /> Wi-Fi</label>
+                <label><input type="checkbox" name="aircon" checked={roomForm.aircon} onChange={handleRoomChange} /> Aircon</label>
+                <label><input type="checkbox" name="privateBathroom" checked={roomForm.privateBathroom} onChange={handleRoomChange} /> Private Bathroom</label>
+                <label><input type="checkbox" name="kitchenAccess" checked={roomForm.kitchenAccess} onChange={handleRoomChange} /> Kitchen Access</label>
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+                <button type="submit" className="btn-emerald" style={{ padding: '8px 16px', fontSize: 13 }}>Save Room</button>
+                <button type="button" style={smallButtonStyle} onClick={cancelRoomForm}>Cancel</button>
+              </div>
+            </form>
+          )}
+
+          <div style={{ marginTop: 16 }}>
+            {property.rooms.length === 0 && <p style={{ fontSize: 13, color: '#64748b' }}>No rooms yet. Add a room so students can find this property.</p>}
+            {property.rooms.map(room => (
+              <div key={room.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '12px 14px', borderRadius: 10, background: '#0a0d14', border: '1px solid #1c263c', marginBottom: 8 }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <BedDouble size={15} style={{ color: '#10b981' }} />
+                    <span style={{ fontWeight: 700, color: '#f8fafc', fontSize: 14 }}>{room.roomName}</span>
+                    <span className={statusPillClass(room.status)}>{roomStatusLabel(room.status)}</span>
+                  </div>
+                  <p style={{ fontSize: 12.5, color: '#94a3b8', marginTop: 4 }}>
+                    {roomTypeLabel(room.roomType)} | {room.vacantSlots} of {room.capacity} slots vacant | {formatPeso(room.monthlyRate)} / month | Deposit {formatPeso(room.securityDeposit)}
+                  </p>
+                  <p style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{amenityList(room).join(', ') || 'No amenities listed'}</p>
+                </div>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <select className="slate-input" style={{ width: 170, padding: '6px 10px', fontSize: 12 }} value={room.status} onChange={e => handleStatusChange(room, e.target.value)}>
+                    {ROOM_STATUSES.map(s => <option key={s} value={s}>{roomStatusLabel(s)}</option>)}
+                  </select>
+                  <button style={smallButtonStyle} onClick={() => startEditRoom(property.id, room)}><Pencil size={12} /></button>
+                  <button style={dangerButtonStyle} onClick={() => handleDeleteRoom(room)}><Trash2 size={12} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

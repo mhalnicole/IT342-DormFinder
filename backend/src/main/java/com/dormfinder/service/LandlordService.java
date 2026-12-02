@@ -2,7 +2,11 @@ package com.dormfinder.service;
 
 import com.dormfinder.entity.LandlordProfile;
 import com.dormfinder.entity.User;
+import com.dormfinder.entity.AppointmentStatus;
 import com.dormfinder.repository.LandlordProfileRepository;
+import com.dormfinder.repository.PropertyRepository;
+import com.dormfinder.repository.RoomListingRepository;
+import com.dormfinder.repository.ViewingAppointmentRepository;
 import com.dormfinder.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +24,15 @@ public class LandlordService {
     @Autowired
     private LandlordProfileRepository landlordProfileRepository;
 
+    @Autowired
+    private PropertyRepository propertyRepository;
+
+    @Autowired
+    private RoomListingRepository roomListingRepository;
+
+    @Autowired
+    private ViewingAppointmentRepository appointmentRepository;
+
     @Transactional(readOnly = true)
     public Map<String, Object> getLandlordDashboard(String email) {
         User user = userRepository.findByEmail(email)
@@ -35,11 +48,9 @@ public class LandlordService {
         dashboard.put("officeAddress", profile != null ? profile.getOfficeAddress() : "N/A");
         dashboard.put("verificationStatus", profile != null ? profile.getVerificationStatus() : "PENDING");
 
-        // SRS Increment 1 Stats
-        dashboard.put("totalProperties", 0);
-        dashboard.put("totalRooms", 0);
-        dashboard.put("pendingViewingAppointments", 0);
-        dashboard.put("inquiriesThisMonth", 0);
+        dashboard.put("totalProperties", propertyRepository.countByLandlord(user));
+        dashboard.put("totalRooms", roomListingRepository.countByPropertyLandlord(user));
+        dashboard.put("pendingViewingAppointments", appointmentRepository.countByRoomPropertyLandlordAndStatus(user, AppointmentStatus.PENDING));
 
         return dashboard;
     }

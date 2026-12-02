@@ -47,7 +47,6 @@ export default function Register() {
     <div style={{ minHeight:'calc(100vh - 60px)', background:'#0a0d14', display:'flex', alignItems:'center', justifyContent:'center', padding:'36px 16px' }}>
       <div style={{ width:'100%', maxWidth:580 }}>
 
-        {/* Header */}
         <div style={{ textAlign:'center', marginBottom:28 }}>
           <div style={{ display:'inline-flex',width:50,height:50,borderRadius:14,alignItems:'center',justifyContent:'center',marginBottom:12,background:isSt?'rgba(16,185,129,0.15)':'rgba(245,158,11,0.15)',border:`1px solid ${isSt?'rgba(16,185,129,0.3)':'rgba(245,158,11,0.3)'}` }}>
             <UserPlus size={24} style={{ color:isSt?'#10b981':'#f59e0b' }} />
@@ -56,10 +55,8 @@ export default function Register() {
           <p style={{ fontSize:13.5,color:'#94a3b8' }}>Join DormFinder to discover or list accredited housing near CIT-U</p>
         </div>
 
-        {/* Card */}
         <div className="obsidian-card" style={{ padding:'32px 30px', background:'#111726' }}>
 
-          {/* Role selector switcher */}
           <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:26,padding:4,borderRadius:12,background:'#0a0d14',border:'1px solid #1c273e' }}>
             <button
               type="button"
@@ -87,7 +84,6 @@ export default function Register() {
             </button>
           </div>
 
-          {/* Error display */}
           {error && (
             <div style={{ marginBottom:20,display:'flex',alignItems:'flex-start',gap:10,padding:'12px 14px',borderRadius:10,background:'rgba(239,68,68,0.1)',border:'1px solid rgba(239,68,68,0.3)',color:'#f87171',fontSize:13 }}>
               <AlertCircle size={16} style={{ flexShrink:0,marginTop:1 }}/><span>{error}</span>
@@ -95,7 +91,6 @@ export default function Register() {
           )}
 
           <form onSubmit={handleSubmit}>
-            {/* Names */}
             <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:14 }}>
               <div>
                 <Lbl>First Name *</Lbl>
@@ -113,7 +108,6 @@ export default function Register() {
               </div>
             </div>
 
-            {/* Email + Phone */}
             <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:14 }}>
               <div>
                 <Lbl>Email Address *</Lbl>
@@ -131,7 +125,6 @@ export default function Register() {
               </div>
             </div>
 
-            {/* Passwords */}
             <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:20 }}>
               <div>
                 <Lbl>Password * (min 6 chars)</Lbl>
@@ -149,7 +142,6 @@ export default function Register() {
               </div>
             </div>
 
-            {/* Role specific divider */}
             <div style={{ margin:'22px 0 16px', display:'flex', alignItems:'center', gap:10 }}>
               <div style={{ flex:1, height:1, background:'#1c273e' }} />
               <span style={{ fontSize:10.5, fontWeight:800, color:isSt?'#10b981':'#f59e0b', textTransform:'uppercase', letterSpacing:'0.09em' }}>
@@ -158,7 +150,6 @@ export default function Register() {
               <div style={{ flex:1, height:1, background:'#1c273e' }} />
             </div>
 
-            {/* Student fields */}
             {isSt && (
               <div style={{ marginBottom:20 }}>
                 <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12,marginBottom:12 }}>
@@ -199,7 +190,6 @@ export default function Register() {
               </div>
             )}
 
-            {/* Landlord fields */}
             {!isSt && (
               <div style={{ marginBottom:20 }}>
                 <div style={{ marginBottom:14 }}>
@@ -213,7 +203,6 @@ export default function Register() {
               </div>
             )}
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}

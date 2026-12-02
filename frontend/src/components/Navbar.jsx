@@ -20,6 +20,7 @@ export default function Navbar() {
     ADMIN:    { label: 'Administrator', icon: <Shield        size={12}/>, cls: 'pill-blue'    },
   };
   const rm = roleMeta[role];
+  const navLinkStyle = { padding: '7px 10px', color: '#cbd5e1', fontSize: 13, fontWeight: 600, textDecoration: 'none' };
 
   return (
     <header style={{ background: '#0e1422', borderBottom: '1px solid #1f2b44' }} className="sticky top-0 z-50">
@@ -44,6 +45,18 @@ export default function Navbar() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {isAuthenticated ? (
             <>
+              {role === 'STUDENT' && (
+                <>
+                  <Link to="/student/search" style={navLinkStyle}>Find Rooms</Link>
+                  <Link to="/student/appointments" style={navLinkStyle}>My Viewings</Link>
+                </>
+              )}
+              {role === 'LANDLORD' && (
+                <>
+                  <Link to="/landlord/listings" style={navLinkStyle}>My Listings</Link>
+                  <Link to="/landlord/appointments" style={navLinkStyle}>Viewing Requests</Link>
+                </>
+              )}
               <Link
                 to="/profile"
                 style={{

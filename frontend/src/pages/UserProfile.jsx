@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { User, Lock, Mail, Phone, BookOpen, GraduationCap, Building, Shield, CheckCircle2, AlertCircle, Save, KeyRound, ShieldAlert } from 'lucide-react';
 
 export default function UserProfile() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('profile');
 
   const [profileData, setProfileData] = useState({
@@ -29,7 +31,6 @@ export default function UserProfile() {
   const [savingPassword, setSavingPassword] = useState(false);
   const [profileSuccess, setProfileSuccess] = useState('');
   const [profileError, setProfileError] = useState('');
-  const [passwordSuccess, setPasswordSuccess] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
   useEffect(() => {
@@ -101,7 +102,6 @@ export default function UserProfile() {
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
-    setPasswordSuccess('');
     setPasswordError('');
 
     if (!passwordData.currentPassword) {
@@ -123,8 +123,9 @@ export default function UserProfile() {
     try {
       const res = await api.put('/users/change-password', passwordData);
       if (res && res.success) {
-        setPasswordSuccess('Password changed successfully! Please use your new password next time you sign in.');
         setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        navigate('/login', { state: { message: 'Password changed successfully. Please sign in with your new password.' } });
+        await logout();
       } else {
         throw new Error((res && res.message) || 'Failed to change password.');
       }
@@ -396,16 +397,9 @@ export default function UserProfile() {
               Change Account Password
             </h2>
             <p style={{ fontSize: 13, color: '#94a3b8' }}>
-              Verify your current password and specify a new secure password. Your old password will be immediately invalidated.
+              Verify your current password and specify a new secure password. Your old password stops working right away and you will be asked to sign in again.
             </p>
           </div>
-
-          {passwordSuccess && (
-            <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399', fontSize: 13 }}>
-              <CheckCircle2 size={16} />
-              <span>{passwordSuccess}</span>
-            </div>
-          )}
 
           {passwordError && (
             <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171', fontSize: 13 }}>

@@ -1,14 +1,17 @@
 package com.dormfinder.service;
 
+import com.dormfinder.entity.AppointmentStatus;
 import com.dormfinder.entity.StudentProfile;
 import com.dormfinder.entity.User;
 import com.dormfinder.repository.StudentProfileRepository;
 import com.dormfinder.repository.UserRepository;
+import com.dormfinder.repository.ViewingAppointmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -19,6 +22,9 @@ public class StudentService {
 
     @Autowired
     private StudentProfileRepository studentProfileRepository;
+
+    @Autowired
+    private ViewingAppointmentRepository appointmentRepository;
 
     @Transactional(readOnly = true)
     public Map<String, Object> getStudentDashboard(String email) {
@@ -36,10 +42,7 @@ public class StudentService {
         dashboard.put("yearLevel", profile != null ? profile.getYearLevel() : 1);
         dashboard.put("verifiedEnrollment", profile != null && profile.isVerifiedEnrollment());
 
-        // SRS Increment 1 Stats
-        dashboard.put("activeViewingRequests", 0);
-        dashboard.put("savedAccommodations", 0);
-        dashboard.put("campusBenchmark", "0.45 km from CIT-U N. Bacalso Gate");
+        dashboard.put("activeViewingRequests", appointmentRepository.countByStudentAndStatusIn(user, List.of(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)));
         dashboard.put("systemStatus", "Account Active & Verified");
 
         return dashboard;

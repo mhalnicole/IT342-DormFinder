@@ -57,7 +57,6 @@ public class AdminService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
-        // Prevent deactivating super admin
         if (user.getRole() == Role.ADMIN) {
             throw new IllegalArgumentException("Administrator accounts cannot be deactivated.");
         }

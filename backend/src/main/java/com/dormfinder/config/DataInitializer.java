@@ -25,7 +25,6 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // 1. Seed Administrator if not present
         if (!userRepository.existsByEmail("admin@dormfinder.com")) {
             User admin = new User(
                     "admin@dormfinder.com",
@@ -39,7 +38,6 @@ public class DataInitializer implements CommandLineRunner {
             logger.info("Default Administrator seeded: admin@dormfinder.com / Admin@123");
         }
 
-        // 2. Seed Sample Student if not present
         if (!userRepository.existsByEmail("student@cit.edu")) {
             User studentUser = new User(
                     "student@cit.edu",
@@ -62,7 +60,6 @@ public class DataInitializer implements CommandLineRunner {
             logger.info("Sample Student seeded: student@cit.edu / Student@123");
         }
 
-        // 3. Seed Sample Landlord if not present
         if (!userRepository.existsByEmail("landlord@dormfinder.com")) {
             User landlordUser = new User(
                     "landlord@dormfinder.com",
