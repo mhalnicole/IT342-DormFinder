@@ -58,7 +58,7 @@ This repository contains the complete, integrated implementation of **Project In
 | Layer | Technology | Version | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Frontend** | ReactJS + Vite | 18.2 / 5.1 | Responsive Single-Page Application (SPA) |
-| **Routing & State**| React Router DOM + Context API | 6.x | Client-side routing, route guards, auth state |
+| **Routing & State**| React Router DOM + Context API | 7.x | Client-side routing, route guards, auth state |
 | **Icons & UI** | Lucide React + Tailwind CSS | 0.344 | Modern clean dashboard styling and iconography |
 | **Backend** | Spring Boot | 3.2.4 | RESTful web services and business logic |
 | **Security** | Spring Security + JJWT | 6.x / 0.11.5 | BCrypt hashing, JWT issuance and token verification |

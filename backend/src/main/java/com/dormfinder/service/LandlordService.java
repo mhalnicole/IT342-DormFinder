@@ -35,7 +35,6 @@ public class LandlordService {
         dashboard.put("officeAddress", profile != null ? profile.getOfficeAddress() : "N/A");
         dashboard.put("verificationStatus", profile != null ? profile.getVerificationStatus() : "PENDING");
 
-        // SRS Increment 1 Stats
         dashboard.put("totalProperties", 0);
         dashboard.put("totalRooms", 0);
         dashboard.put("pendingViewingAppointments", 0);

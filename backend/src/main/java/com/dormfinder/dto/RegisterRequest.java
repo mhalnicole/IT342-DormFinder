@@ -27,13 +27,11 @@ public class RegisterRequest {
     @NotNull(message = "Role must be specified (STUDENT or LANDLORD)")
     private Role role;
 
-    // Student fields
     private String studentIdNumber;
     private String course;
     private Integer yearLevel;
     private String emergencyContact;
 
-    // Landlord fields
     private String businessPermitNo;
     private String officeAddress;
 

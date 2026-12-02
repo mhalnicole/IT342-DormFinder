@@ -47,17 +47,14 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        // 1. Check for duplicate email
         if (userRepository.existsByEmail(request.getEmail().trim().toLowerCase())) {
             throw new IllegalArgumentException("The email address '" + request.getEmail() + "' is already registered.");
         }
 
-        // 2. Validate role constraint
         if (request.getRole() == Role.ADMIN) {
             throw new IllegalArgumentException("Administrator accounts cannot be self-registered.");
         }
 
-        // 3. Create user entity with hashed password
         User user = new User(
                 request.getEmail().trim().toLowerCase(),
                 passwordEncoder.encode(request.getPassword()),
@@ -67,7 +64,6 @@ public class AuthService {
                 request.getRole()
         );
 
-        // 4. Attach role-specific profile based on SRS entity models
         if (request.getRole() == Role.STUDENT) {
             StudentProfile profile = new StudentProfile(
                     user,
@@ -88,7 +84,6 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
-        // 5. Generate token and construct response
         String token = jwtUtil.generateToken(savedUser);
         return buildAuthResponse(savedUser, token);
     }
@@ -96,7 +91,6 @@ public class AuthService {
     public AuthResponse login(LoginRequest request) {
         String email = request.getEmail().trim().toLowerCase();
 
-        // 1. Authenticate credentials
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email, request.getPassword())
@@ -107,7 +101,6 @@ public class AuthService {
             throw new DisabledException("Your account has been deactivated. Please contact the administrator.");
         }
 
-        // 2. Fetch full user entity
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("User record not found."));
 
@@ -115,7 +108,6 @@ public class AuthService {
             throw new DisabledException("Your account is currently disabled. Please contact system support.");
         }
 
-        // 3. Generate JWT and respond
         String token = jwtUtil.generateToken(user);
         return buildAuthResponse(user, token);
     }

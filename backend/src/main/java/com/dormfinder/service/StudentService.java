@@ -36,7 +36,6 @@ public class StudentService {
         dashboard.put("yearLevel", profile != null ? profile.getYearLevel() : 1);
         dashboard.put("verifiedEnrollment", profile != null && profile.isVerifiedEnrollment());
 
-        // SRS Increment 1 Stats
         dashboard.put("activeViewingRequests", 0);
         dashboard.put("savedAccommodations", 0);
         dashboard.put("campusBenchmark", "0.45 km from CIT-U N. Bacalso Gate");

@@ -27,7 +27,6 @@ public class CustomUserDetailsService implements UserDetailsService {
             throw new DisabledException("User account is deactivated. Please contact administrator.");
         }
 
-        // Authority prefix "ROLE_" matches hasRole('STUDENT'), hasRole('LANDLORD'), hasRole('ADMIN')
         SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
 
         return new org.springframework.security.core.userdetails.User(

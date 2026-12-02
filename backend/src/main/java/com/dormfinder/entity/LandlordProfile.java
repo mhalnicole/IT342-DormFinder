@@ -24,7 +24,7 @@ public class LandlordProfile {
     private String officeAddress;
 
     @Column(name = "verification_status", length = 30)
-    private String verificationStatus = "PENDING"; // PENDING, VERIFIED, REJECTED
+    private String verificationStatus = "PENDING";
 
     public LandlordProfile() {}
 

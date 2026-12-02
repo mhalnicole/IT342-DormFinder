@@ -64,7 +64,6 @@ export function AuthProvider({ children }) {
         await api.post('/auth/logout', {});
       }
     } catch (e) {
-      // Ignore network errors on logout
     } finally {
       localStorage.removeItem('dormfinder_token');
       setToken(null);

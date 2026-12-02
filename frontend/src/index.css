@@ -4,15 +4,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ═════════════════════════════════════════════════════════
-   DORMFINDER — Linear / Raycast Dark Architecture
-   Color Direction: Deep Obsidian Slate + Emerald & Amber
-   Base Background: #0a0d14
-   Card Background: #111726
-   Card Highlight:  #182238
-   Borders:         #232f48
-═════════════════════════════════════════════════════════ */
-
 :root {
   --bg-main:       #0a0d14;
   --bg-surface:    #111726;
@@ -53,7 +44,6 @@ html, body {
   font-family: 'JetBrains Mono', monospace !important;
 }
 
-/* Subtle architectural grid pattern */
 .slate-grid {
   background-image: 
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
@@ -61,7 +51,6 @@ html, body {
   background-size: 32px 32px;
 }
 
-/* Solid Obsidian Cards */
 .obsidian-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-mid);
@@ -79,7 +68,6 @@ html, body {
   transform: translateY(-2px);
 }
 
-/* Pill Badges */
 .pill-badge {
   display: inline-flex;
   align-items: center;
@@ -116,7 +104,6 @@ html, body {
   border-color: rgba(239, 68, 68, 0.3);
 }
 
-/* Form Inputs */
 .slate-input {
   width: 100%;
   background: #0f1523;
@@ -144,13 +131,11 @@ html, body {
   padding-left: 38px;
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #0a0d14; }
 ::-webkit-scrollbar-thumb { background: #263554; border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: #3b507d; }
 
-/* Buttons */
 .btn-emerald {
   background: #10b981;
   color: #ffffff;

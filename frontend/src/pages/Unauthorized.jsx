@@ -11,7 +11,6 @@ export default function Unauthorized() {
     <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: '#0a0d14' }}>
       <div className="obsidian-card" style={{ textAlign: 'center', maxWidth: 440, padding: '44px 36px', background: '#111726' }}>
         
-        {/* Icon */}
         <div style={{ width: 72, height: 72, borderRadius: 20, background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
           <ShieldAlert size={36} color="#ef4444"/>
         </div>
