@@ -131,6 +131,12 @@ $env:MAIL_PASSWORD="your-16-character-app-password"
 ```
 If they are not set, the backend prints the reset link in its console instead of sending an email.
 
+### Running the Tests
+```bash
+cd backend
+.\mvnw.cmd test
+```
+
 ---
 
 ## 6. REST API Endpoints Overview
