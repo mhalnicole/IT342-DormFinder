@@ -84,6 +84,28 @@ public class AppointmentService {
         return toDTO(saved);
     }
 
+    @Transactional(readOnly = true)
+    public List<String> getAvailableTimeSlots(Long roomId, LocalDate date) {
+        RoomListing room = roomListingRepository.findById(roomId)
+                .orElseThrow(() -> new IllegalArgumentException("Room listing not found."));
+
+        List<ViewingAppointment> confirmed = appointmentRepository.findByRoomAndPreferredDateAndStatus(room, date, AppointmentStatus.CONFIRMED);
+
+        List<String> freeSlots = new ArrayList<>();
+        for (String slot : TIME_SLOTS) {
+            boolean taken = false;
+            for (ViewingAppointment appointment : confirmed) {
+                if (appointment.getTimeSlot().equals(slot)) {
+                    taken = true;
+                }
+            }
+            if (!taken) {
+                freeSlots.add(slot);
+            }
+        }
+        return freeSlots;
+    }
+
     private void checkGenderRestriction(User student, RoomListing room) {
         GenderRestriction restriction = room.getProperty().getGenderRestriction();
         if (restriction == null || restriction == GenderRestriction.COED) {
