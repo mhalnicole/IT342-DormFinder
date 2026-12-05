@@ -9,6 +9,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError]       = useState('');
   const [successMsg, setSuccessMsg] = useState(location.state?.message || '');
+  const sessionExpired = new URLSearchParams(location.search).get('expired') === 'true';
   const [loading, setLoading]   = useState(false);
 
   const { login } = useAuth();
@@ -86,6 +87,13 @@ export default function Login() {
             <h2 style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink)', letterSpacing: '-0.02em', marginBottom: 6 }}>Sign in</h2>
             <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>Access your role-based student or landlord portal</p>
           </div>
+
+          {sessionExpired && !error && (
+            <div style={{ marginBottom: 20, display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'var(--gold-soft)', border: '1px solid #ecd59a', color: 'var(--gold-dark)', fontSize: 13 }}>
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>Your session has expired. Please sign in again.</span>
+            </div>
+          )}
 
           {successMsg && (
             <div style={{ marginBottom: 20, display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'var(--maroon-soft)', border: '1px solid #e3c3c8', color: 'var(--maroon)', fontSize: 13 }}>
