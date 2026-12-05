@@ -17,6 +17,12 @@ export function genderLabel(gender) {
   return gender;
 }
 
+export function studentGenderLabel(gender) {
+  if (gender === 'MALE') return 'Male';
+  if (gender === 'FEMALE') return 'Female';
+  return 'Not set';
+}
+
 export function roomStatusLabel(status) {
   if (status === 'AVAILABLE') return 'Available';
   if (status === 'FULLY_OCCUPIED') return 'Fully Occupied';

@@ -16,6 +16,7 @@ export default function UserProfile() {
     phoneNumber: '',
     course: '',
     yearLevel: 1,
+    gender: '',
     emergencyContact: '',
     businessPermitNo: '',
     officeAddress: '',
@@ -46,6 +47,7 @@ export default function UserProfile() {
             phoneNumber: d.phoneNumber || '',
             course: d.profileDetails?.course || '',
             yearLevel: d.profileDetails?.yearLevel || 1,
+            gender: d.profileDetails?.gender || '',
             emergencyContact: d.profileDetails?.emergencyContact || '',
             businessPermitNo: d.profileDetails?.businessPermitNo || '',
             officeAddress: d.profileDetails?.officeAddress || '',
@@ -80,6 +82,7 @@ export default function UserProfile() {
         ...(user?.role === 'STUDENT' && {
           course: profileData.course.trim(),
           yearLevel: Number(profileData.yearLevel),
+          gender: profileData.gender || null,
           emergencyContact: profileData.emergencyContact.trim(),
         }),
         ...(user?.role === 'LANDLORD' && {
@@ -311,6 +314,21 @@ export default function UserProfile() {
                         <option value={5}>5th Year</option>
                       </select>
                     </div>
+                  </div>
+
+                  <div style={{ marginBottom: 18 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                      Gender
+                    </label>
+                    <select
+                      value={profileData.gender}
+                      onChange={e => setProfileData({ ...profileData, gender: e.target.value })}
+                      className="text-input"
+                    >
+                      <option value="">Not set</option>
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                    </select>
                   </div>
 
                   <div style={{ marginBottom: 18 }}>

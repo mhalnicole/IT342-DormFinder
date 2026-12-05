@@ -39,7 +39,7 @@ This repository contains the integrated implementation of **Project Increment 1 
 ### Increment 2 Core Features (User Profile and Password Management)
 1. **User Profile Management:**
    - Authenticated users can view and edit their own profile information via `/profile` and their role dashboard tabs.
-   - **Student Profile:** In-place editing of first name, last name, mobile phone number, academic program/course, year level (1 to 5), and emergency contact.
+   - **Student Profile:** In-place editing of first name, last name, mobile phone number, academic program/course, year level (1 to 5), gender, and emergency contact.
    - **Landlord Profile:** In-place editing of first name, last name, mobile phone number, business permit number, and office/management address.
    - **Profile Isolation:** SecurityContext-backed user resolution guarantees users can only update their own records, preventing unauthorized profile modifications.
 2. **Reset Password (Forgot Password):**
@@ -64,7 +64,7 @@ This repository contains the integrated implementation of **Project Increment 1 
    - Keyword search on property name, address and barangay (FR-013).
    - Filters for price range, room type, gender restriction and amenities (FR-014). Sorting by price is part of FR-018 (partial).
 3. **Viewing Appointments:**
-   - Students book a viewing for a room with a date (up to 60 days ahead), a fixed time slot and optional notes (FR-020).
+   - Students book a viewing for a room with a date (up to 60 days ahead), a fixed time slot and optional notes (FR-020). A Male only or Female only room can only be booked by a student of that gender.
    - Landlords see requests at `/landlord/appointments` and confirm or decline them, then mark confirmed visits as completed (FR-021).
    - Students track and cancel their requests at `/student/appointments` (FR-022).
    - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024, partial: booked slots are not yet hidden in the picker).

@@ -65,6 +65,9 @@ public class AuthService {
         );
 
         if (request.getRole() == Role.STUDENT) {
+            if (request.getGender() == null) {
+                throw new IllegalArgumentException("Please choose your gender.");
+            }
             StudentProfile profile = new StudentProfile(
                     user,
                     request.getStudentIdNumber() != null ? request.getStudentIdNumber().trim() : "",
@@ -72,6 +75,7 @@ public class AuthService {
                     request.getYearLevel() != null ? request.getYearLevel() : 1,
                     request.getEmergencyContact() != null ? request.getEmergencyContact().trim() : ""
             );
+            profile.setGender(request.getGender());
             user.setStudentProfile(profile);
         } else if (request.getRole() == Role.LANDLORD) {
             LandlordProfile profile = new LandlordProfile(
@@ -128,6 +132,7 @@ public class AuthService {
             profileData.put("studentIdNumber", sp.getStudentIdNumber());
             profileData.put("course", sp.getCourse());
             profileData.put("yearLevel", sp.getYearLevel());
+            profileData.put("gender", sp.getGender());
             profileData.put("emergencyContact", sp.getEmergencyContact());
             profileData.put("verifiedEnrollment", sp.isVerifiedEnrollment());
         } else if (user.getRole() == Role.LANDLORD && user.getLandlordProfile() != null) {

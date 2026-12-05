@@ -7,7 +7,7 @@ export default function Register() {
   const [role, setRole] = useState('STUDENT');
   const [formData, setFormData] = useState({
     firstName:'', lastName:'', email:'', phoneNumber:'', password:'', confirmPassword:'',
-    studentIdNumber:'', course:'BSIT', yearLevel:1, emergencyContact:'',
+    studentIdNumber:'', course:'BSIT', yearLevel:1, gender:'', emergencyContact:'',
     businessPermitNo:'', officeAddress:'',
   });
   const [error, setError]     = useState('');
@@ -27,7 +27,7 @@ export default function Register() {
     setLoading(true);
     try {
       const payload = { role, firstName:formData.firstName, lastName:formData.lastName, email:formData.email, phoneNumber:formData.phoneNumber, password:formData.password,
-        ...(role==='STUDENT' ? {studentIdNumber:formData.studentIdNumber,course:formData.course,yearLevel:parseInt(formData.yearLevel),emergencyContact:formData.emergencyContact}
+        ...(role==='STUDENT' ? {studentIdNumber:formData.studentIdNumber,course:formData.course,yearLevel:parseInt(formData.yearLevel),gender:formData.gender,emergencyContact:formData.emergencyContact}
                              : {businessPermitNo:formData.businessPermitNo,officeAddress:formData.officeAddress}) };
       const d = await register(payload);
       navigate(d.role==='LANDLORD' ? '/landlord/dashboard' : '/student/dashboard');
@@ -178,6 +178,17 @@ export default function Register() {
                       </select>
                       <ChevronDown size={13} style={{ position:'absolute',right:12,top:'50%',transform:'translateY(-50%)',color:'var(--text-faint)',pointerEvents:'none' }}/>
                     </div>
+                  </div>
+                </div>
+                <div style={{ marginBottom:14 }}>
+                  <Lbl>Gender *</Lbl>
+                  <div style={{ position:'relative' }}>
+                    <select name="gender" required value={formData.gender} onChange={handle} className="text-input" style={{ appearance:'none',cursor:'pointer' }}>
+                      <option value="">Choose your gender</option>
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                    </select>
+                    <ChevronDown size={13} style={{ position:'absolute',right:12,top:'50%',transform:'translateY(-50%)',color:'var(--text-faint)',pointerEvents:'none' }}/>
                   </div>
                 </div>
                 <div>

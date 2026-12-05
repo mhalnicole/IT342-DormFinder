@@ -2,6 +2,7 @@ package com.dormfinder.config;
 
 import com.dormfinder.entity.LandlordProfile;
 import com.dormfinder.entity.Role;
+import com.dormfinder.entity.Gender;
 import com.dormfinder.entity.StudentProfile;
 import com.dormfinder.entity.User;
 import com.dormfinder.repository.UserRepository;
@@ -55,6 +56,7 @@ public class DataInitializer implements CommandLineRunner {
                     "+63 919 555 6666"
             );
             studentProfile.setVerifiedEnrollment(true);
+            studentProfile.setGender(Gender.MALE);
             studentUser.setStudentProfile(studentProfile);
             userRepository.save(studentUser);
             logger.info("Sample Student seeded: student@cit.edu / Student@123");
