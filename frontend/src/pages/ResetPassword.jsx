@@ -92,47 +92,47 @@ export default function ResetPassword() {
   const isMatching = newPassword && confirmPassword && newPassword === confirmPassword;
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: '#0a0d14' }}>
+    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
       <div style={{ width: '100%', maxWidth: 440 }}>
         <div style={{ marginBottom: 24 }}>
           <Link
             to="/login"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#94a3b8', textDecoration: 'none', fontWeight: 600 }}
-            onMouseEnter={e => e.currentTarget.style.color = '#f8fafc'}
-            onMouseLeave={e => e.currentTarget.style.color = '#94a3b8'}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-muted)', textDecoration: 'none', fontWeight: 600 }}
+            onMouseEnter={e => e.currentTarget.style.color = 'var(--ink)'}
+            onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
           >
             <ArrowLeft size={16} /> Return to Sign In
           </Link>
         </div>
 
         <div style={{ marginBottom: 28 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(16,185,129,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981', marginBottom: 16 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--maroon-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--maroon)', marginBottom: 16 }}>
             <KeyRound size={22} />
           </div>
-          <h1 style={{ fontSize: 26, fontWeight: 900, color: '#f8fafc', letterSpacing: '-0.02em', marginBottom: 6 }}>
+          <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink)', letterSpacing: '-0.02em', marginBottom: 6 }}>
             Set New Password
           </h1>
-          <p style={{ fontSize: 13.5, color: '#94a3b8', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
             Create a secure new password for your DormFinder account.
           </p>
         </div>
 
         {error && (
-          <div style={{ marginBottom: 20, display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171', fontSize: 13 }}>
+          <div style={{ marginBottom: 20, display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'var(--danger-soft)', border: '1px solid #f3c4bf', color: 'var(--danger)', fontSize: 13 }}>
             <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="obsidian-card" style={{ padding: '28px 26px', background: '#111726' }}>
+        <div className="card" style={{ padding: '28px 26px', background: 'var(--white)' }}>
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: 18 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)' }}>
                   Reset Token
                 </label>
                 {tokenStatus.verified && (
-                  <span style={{ fontSize: 11, color: '#10b981', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
+                  <span style={{ fontSize: 11, color: 'var(--maroon)', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
                     <ShieldCheck size={13} /> Token Verified
                   </span>
                 )}
@@ -143,35 +143,35 @@ export default function ResetPassword() {
                 value={token}
                 onChange={e => setToken(e.target.value)}
                 placeholder="Paste token or enter reset code"
-                className="slate-input font-mono"
+                className="text-input font-mono"
                 style={{ fontSize: 12.5 }}
               />
               {!tokenStatus.verified && tokenStatus.message && (
-                <p style={{ fontSize: 11.5, color: tokenStatus.checking ? '#94a3b8' : '#f87171', marginTop: 5 }}>
+                <p style={{ fontSize: 11.5, color: tokenStatus.checking ? 'var(--text-muted)' : 'var(--danger)', marginTop: 5 }}>
                   {tokenStatus.message}
                 </p>
               )}
             </div>
 
             <div style={{ marginBottom: 18 }}>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
                 New Password
               </label>
               <div style={{ position: 'relative' }}>
-                <Lock size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} />
+                <Lock size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)', pointerEvents: 'none' }} />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={newPassword}
                   onChange={e => setNewPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="slate-input slate-input-icon"
+                  className="text-input text-input-icon"
                   style={{ paddingRight: 40 }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                  style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-faint)', cursor: 'pointer' }}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -179,28 +179,28 @@ export default function ResetPassword() {
             </div>
 
             <div style={{ marginBottom: 18 }}>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
                 Confirm New Password
               </label>
               <div style={{ position: 'relative' }}>
-                <Lock size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} />
+                <Lock size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)', pointerEvents: 'none' }} />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={confirmPassword}
                   onChange={e => setConfirmPassword(e.target.value)}
                   placeholder="Repeat new password"
-                  className="slate-input slate-input-icon"
+                  className="text-input text-input-icon"
                 />
               </div>
             </div>
 
-            <div style={{ background: '#0a0d14', border: '1px solid #1c273e', borderRadius: 8, padding: '10px 14px', marginBottom: 22 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: isMinLength ? '#10b981' : '#64748b', marginBottom: 4 }}>
+            <div style={{ background: 'var(--page)', border: '1px solid var(--line)', borderRadius: 8, padding: '10px 14px', marginBottom: 22 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: isMinLength ? 'var(--maroon)' : 'var(--text-faint)', marginBottom: 4 }}>
                 <CheckCircle2 size={13} style={{ opacity: isMinLength ? 1 : 0.4 }} />
                 <span>At least 8 characters long</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: isMatching ? '#10b981' : '#64748b' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: isMatching ? 'var(--maroon)' : 'var(--text-faint)' }}>
                 <CheckCircle2 size={13} style={{ opacity: isMatching ? 1 : 0.4 }} />
                 <span>Passwords match</span>
               </div>
@@ -209,7 +209,7 @@ export default function ResetPassword() {
             <button
               type="submit"
               disabled={loading || !tokenStatus.verified}
-              className="btn-emerald"
+              className="btn-primary"
               style={{ width: '100%', padding: '12px 20px', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (loading || !tokenStatus.verified) ? 0.6 : 1 }}
             >
               {loading ? 'Updating Password...' : (

@@ -8,28 +8,28 @@ export default function Unauthorized() {
   const dash = role === 'ADMIN' ? '/admin/dashboard' : role === 'LANDLORD' ? '/landlord/dashboard' : '/student/dashboard';
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: '#0a0d14' }}>
-      <div className="obsidian-card" style={{ textAlign: 'center', maxWidth: 440, padding: '44px 36px', background: '#111726' }}>
+    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
+      <div className="card" style={{ textAlign: 'center', maxWidth: 440, padding: '44px 36px', background: 'var(--white)' }}>
         
-        <div style={{ width: 72, height: 72, borderRadius: 20, background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-          <ShieldAlert size={36} color="#ef4444"/>
+        <div style={{ width: 72, height: 72, borderRadius: 20, background: 'var(--danger-soft)', border: '1px solid #f3c4bf', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+          <ShieldAlert size={36} color="var(--danger)"/>
         </div>
 
-        <span className="pill-badge pill-coral" style={{ marginBottom: 14 }}>
+        <span className="badge badge-red" style={{ marginBottom: 14 }}>
           HTTP 403 Forbidden
         </span>
 
-        <h1 style={{ fontSize: 26, fontWeight: 900, color: '#f8fafc', letterSpacing: '-0.02em', marginBottom: 8 }}>
+        <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink)', letterSpacing: '-0.02em', marginBottom: 8 }}>
           Access Restricted
         </h1>
-        <p style={{ fontSize: 13.5, color: '#94a3b8', lineHeight: 1.65, marginBottom: 28 }}>
+        <p style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.65, marginBottom: 28 }}>
           You do not possess the required user role authorization to access this protected application resource.
         </p>
 
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
           <Link
             to={dash}
-            className="btn-emerald"
+            className="btn-primary"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 22px', fontSize: 13.5, textDecoration: 'none' }}
           >
             <ArrowLeft size={16}/> Return to Dashboard
@@ -38,7 +38,7 @@ export default function Unauthorized() {
             to="/login"
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 22px', fontSize: 13.5, fontWeight: 700, textDecoration: 'none',
-              background: '#182238', border: '1px solid #283756', color: '#94a3b8', borderRadius: 10
+              background: 'var(--surface-soft)', border: '1px solid var(--line)', color: 'var(--text-muted)', borderRadius: 10
             }}
           >
             <Home size={16}/> Sign In
