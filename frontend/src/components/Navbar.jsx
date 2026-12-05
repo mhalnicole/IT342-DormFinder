@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Building2, LogOut, User } from 'lucide-react';
+import { Building2, LogOut, User, Menu, X } from 'lucide-react';
 
 function dashboardPath(role) {
   if (role === 'ADMIN') return '/admin/dashboard';
@@ -34,10 +34,37 @@ export default function Navbar() {
   const { user, role, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   async function handleLogout() {
+    setMenuOpen(false);
     await logout();
     navigate('/login');
+  }
+
+  function toggleMenu() {
+    setMenuOpen(!menuOpen);
+  }
+
+  function mobileLinkStyle(path) {
+    const style = {
+      display: 'block',
+      padding: '12px 14px',
+      borderRadius: 10,
+      fontSize: 14.5,
+      fontWeight: 600,
+      textDecoration: 'none',
+      color: 'var(--ink-soft)',
+    };
+    if (location.pathname === path) {
+      style.background = 'var(--maroon-soft)';
+      style.color = 'var(--maroon)';
+    }
+    return style;
   }
 
   function linkStyle(path) {
@@ -74,8 +101,23 @@ export default function Navbar() {
         </Link>
 
         {isAuthenticated && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <nav style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={toggleMenu}
+            className="btn-secondary flex items-center md:hidden"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            style={{ gap: 6, padding: '7px 14px', fontSize: 13 }}
+          >
+            {menuOpen && <X size={16} />}
+            {!menuOpen && <Menu size={16} />}
+            Menu
+          </button>
+        )}
+
+        {isAuthenticated && (
+          <div className="hidden md:flex" style={{ alignItems: 'center', gap: 6 }}>
+            <nav style={{ display: 'flex', alignItems: 'center' }}>
               {roleLinks(role).map(link => (
                 <Link key={link.to} to={link.to} style={linkStyle(link.to)}>{link.label}</Link>
               ))}
@@ -98,7 +140,7 @@ export default function Navbar() {
               aria-label="Logout"
               style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', fontSize: 12.5 }}
             >
-              <LogOut size={14} /><span className="hidden sm:inline">Logout</span>
+              <LogOut size={14} />Logout
             </button>
           </div>
         )}
@@ -114,6 +156,25 @@ export default function Navbar() {
           </div>
         )}
       </div>
+
+      {isAuthenticated && menuOpen && (
+        <div className="md:hidden" style={{ borderTop: '1px solid var(--line)', background: 'var(--white)', padding: '10px 16px 16px' }}>
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {roleLinks(role).map(link => (
+              <Link key={link.to} to={link.to} style={mobileLinkStyle(link.to)}>{link.label}</Link>
+            ))}
+            <Link to="/profile" style={mobileLinkStyle('/profile')}>My Profile ({user?.firstName})</Link>
+          </nav>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="btn-secondary"
+            style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px 14px', fontSize: 13.5 }}
+          >
+            <LogOut size={15} /> Logout
+          </button>
+        </div>
+      )}
     </header>
   );
 }
