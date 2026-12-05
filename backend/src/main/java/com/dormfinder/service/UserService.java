@@ -70,6 +70,9 @@ public class UserService {
             if (request.getEmergencyContact() != null) {
                 profile.setEmergencyContact(request.getEmergencyContact().trim());
             }
+            if (request.getGender() != null) {
+                profile.setGender(request.getGender());
+            }
             studentProfileRepository.save(profile);
 
         } else if (user.getRole() == Role.LANDLORD) {
@@ -122,6 +125,7 @@ public class UserService {
             details.put("studentIdNumber", sp.getStudentIdNumber());
             details.put("course", sp.getCourse());
             details.put("yearLevel", sp.getYearLevel());
+            details.put("gender", sp.getGender());
             details.put("emergencyContact", sp.getEmergencyContact());
             details.put("verifiedEnrollment", sp.isVerifiedEnrollment());
         } else if (user.getRole() == Role.LANDLORD && user.getLandlordProfile() != null) {

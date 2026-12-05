@@ -29,6 +29,10 @@ public class StudentProfile {
     @Column(name = "emergency_contact", length = 30)
     private String emergencyContact;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gender", length = 10)
+    private Gender gender;
+
     @Column(name = "verified_enrollment")
     private boolean verifiedEnrollment = false;
 
@@ -89,6 +93,14 @@ public class StudentProfile {
 
     public void setEmergencyContact(String emergencyContact) {
         this.emergencyContact = emergencyContact;
+    }
+
+    public Gender getGender() {
+        return gender;
+    }
+
+    public void setGender(Gender gender) {
+        this.gender = gender;
     }
 
     public boolean isVerifiedEnrollment() {

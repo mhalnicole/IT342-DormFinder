@@ -3,6 +3,8 @@ package com.dormfinder.service;
 import com.dormfinder.dto.AppointmentDTO;
 import com.dormfinder.dto.AppointmentRequest;
 import com.dormfinder.entity.AppointmentStatus;
+import com.dormfinder.entity.Gender;
+import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.RoomListing;
 import com.dormfinder.entity.RoomStatus;
@@ -52,6 +54,7 @@ public class AppointmentService {
         if (room.getStatus() != RoomStatus.AVAILABLE) {
             throw new IllegalArgumentException("This room is not available for viewing right now.");
         }
+        checkGenderRestriction(student, room);
         if (!TIME_SLOTS.contains(request.getTimeSlot())) {
             throw new IllegalArgumentException("Please choose one of the available time slots.");
         }
@@ -79,6 +82,28 @@ public class AppointmentService {
 
         ViewingAppointment saved = appointmentRepository.save(appointment);
         return toDTO(saved);
+    }
+
+    private void checkGenderRestriction(User student, RoomListing room) {
+        GenderRestriction restriction = room.getProperty().getGenderRestriction();
+        if (restriction == null || restriction == GenderRestriction.COED) {
+            return;
+        }
+
+        Gender studentGender = null;
+        if (student.getStudentProfile() != null) {
+            studentGender = student.getStudentProfile().getGender();
+        }
+        if (studentGender == null) {
+            throw new IllegalArgumentException("Please set your gender on your profile before booking this room.");
+        }
+
+        if (restriction == GenderRestriction.FEMALE && studentGender != Gender.FEMALE) {
+            throw new IllegalArgumentException("This room is for female students only.");
+        }
+        if (restriction == GenderRestriction.MALE && studentGender != Gender.MALE) {
+            throw new IllegalArgumentException("This room is for male students only.");
+        }
     }
 
     @Transactional(readOnly = true)

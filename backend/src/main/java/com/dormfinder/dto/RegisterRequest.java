@@ -1,5 +1,6 @@
 package com.dormfinder.dto;
 
+import com.dormfinder.entity.Gender;
 import com.dormfinder.entity.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -30,6 +31,7 @@ public class RegisterRequest {
     private String studentIdNumber;
     private String course;
     private Integer yearLevel;
+    private Gender gender;
     private String emergencyContact;
 
     private String businessPermitNo;
@@ -63,6 +65,9 @@ public class RegisterRequest {
 
     public Integer getYearLevel() { return yearLevel; }
     public void setYearLevel(Integer yearLevel) { this.yearLevel = yearLevel; }
+
+    public Gender getGender() { return gender; }
+    public void setGender(Gender gender) { this.gender = gender; }
 
     public String getEmergencyContact() { return emergencyContact; }
     public void setEmergencyContact(String emergencyContact) { this.emergencyContact = emergencyContact; }

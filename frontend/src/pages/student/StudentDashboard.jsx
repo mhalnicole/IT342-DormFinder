@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import PageHero from '../../components/PageHero';
+import { studentGenderLabel } from '../../utils/labels';
 import {
   Calendar, Search, Clock, ShieldCheck,
   User, Compass, Edit3, Save, X, KeyRound, Lock, CheckCircle2, AlertCircle, Phone
@@ -53,6 +54,7 @@ export default function StudentDashboard() {
     phoneNumber: user?.phoneNumber || '',
     course: user?.profile?.course || '',
     yearLevel: user?.profile?.yearLevel || 1,
+    gender: user?.profile?.gender || '',
     emergencyContact: user?.profile?.emergencyContact || '',
   });
   const [profileSuccess, setProfileSuccess] = useState('');
@@ -84,6 +86,7 @@ export default function StudentDashboard() {
             phoneNumber: d.phoneNumber || '',
             course: d.profileDetails?.course || '',
             yearLevel: d.profileDetails?.yearLevel || 1,
+            gender: d.profileDetails?.gender || '',
             emergencyContact: d.profileDetails?.emergencyContact || '',
           });
         }
@@ -114,6 +117,7 @@ export default function StudentDashboard() {
         phoneNumber: profileForm.phoneNumber.trim(),
         course: profileForm.course.trim(),
         yearLevel: Number(profileForm.yearLevel),
+        gender: profileForm.gender || null,
         emergencyContact: profileForm.emergencyContact.trim(),
       };
       const res = await api.put('/users/profile', payload);
@@ -402,6 +406,19 @@ export default function StudentDashboard() {
                     </div>
                   </div>
 
+                  <div style={{ marginBottom: 14 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Gender</label>
+                    <select
+                      value={profileForm.gender}
+                      onChange={e => setProfileForm({ ...profileForm, gender: e.target.value })}
+                      className="text-input"
+                    >
+                      <option value="">Not set</option>
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                    </select>
+                  </div>
+
                   <div style={{ marginBottom: 20 }}>
                     <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 5 }}>Emergency Contact</label>
                     <input
@@ -431,6 +448,7 @@ export default function StudentDashboard() {
                     { l: 'Mobile Contact',    v: profileForm.phoneNumber || '+63 928 333 4444' },
                     { l: 'Academic Program',  v: profileForm.course || 'BS Information Technology' },
                     { l: 'Year Level',        v: `Year ${profileForm.yearLevel || 3}` },
+                    { l: 'Gender',            v: studentGenderLabel(profileForm.gender) },
                     { l: 'Emergency Contact', v: profileForm.emergencyContact || 'Not provided' },
                   ].map((r, i, arr) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < arr.length - 1 ? '1px solid var(--surface-soft)' : 'none' }}>
