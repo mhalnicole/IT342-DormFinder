@@ -46,6 +46,7 @@ export default function SearchRooms() {
   const [success, setSuccess] = useState('');
 
   const [timeSlots, setTimeSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [booking, setBooking] = useState({ preferredDate: '', timeSlot: '', notes: '' });
   const [bookingError, setBookingError] = useState('');
@@ -53,15 +54,23 @@ export default function SearchRooms() {
 
   useEffect(() => {
     searchRooms(filters);
-    loadTimeSlots();
   }, []);
 
-  async function loadTimeSlots() {
+  async function loadFreeSlots(roomId, date) {
+    setTimeSlots([]);
+    setLoadingSlots(true);
     try {
-      const res = await api.get('/student/appointments/time-slots');
+      const res = await api.get('/student/appointments/time-slots?roomId=' + roomId + '&date=' + date);
       setTimeSlots(res.data);
+      let firstSlot = '';
+      if (res.data.length > 0) {
+        firstSlot = res.data[0];
+      }
+      setBooking(current => ({ ...current, preferredDate: date, timeSlot: firstSlot }));
     } catch (err) {
-      setError(err.message);
+      setBookingError(err.message);
+    } finally {
+      setLoadingSlots(false);
     }
   }
 
@@ -114,9 +123,10 @@ export default function SearchRooms() {
 
   function openBooking(room) {
     setSelectedRoom(room);
-    setBooking({ preferredDate: tomorrowDate(), timeSlot: timeSlots[0] || '', notes: '' });
+    setBooking({ preferredDate: tomorrowDate(), timeSlot: '', notes: '' });
     setBookingError('');
     setSuccess('');
+    loadFreeSlots(room.id, tomorrowDate());
   }
 
   function closeBooking() {
@@ -125,6 +135,10 @@ export default function SearchRooms() {
 
   function handleBookingChange(e) {
     setBooking({ ...booking, [e.target.name]: e.target.value });
+    if (e.target.name === 'preferredDate' && e.target.value) {
+      setBookingError('');
+      loadFreeSlots(selectedRoom.id, e.target.value);
+    }
   }
 
   async function handleBookingSubmit(e) {
@@ -246,11 +260,16 @@ export default function SearchRooms() {
                 </select>
               </div>
             </div>
+            {!loadingSlots && timeSlots.length === 0 && booking.preferredDate && (
+              <p style={{ fontSize: 13, color: 'var(--danger)', marginTop: 10 }}>
+                All time slots on this date are already booked. Please choose another date.
+              </p>
+            )}
             <div style={{ marginTop: 12 }}>
               <label style={labelStyle}>Notes for the landlord (optional)</label>
               <textarea className="text-input" name="notes" rows={2} maxLength={500} value={booking.notes} onChange={handleBookingChange} placeholder="I will come with my parent." />
             </div>
-            <button type="submit" disabled={sending} className="btn-primary" style={{ padding: '10px 20px', fontSize: 13.5, marginTop: 14 }}>
+            <button type="submit" disabled={sending || loadingSlots || timeSlots.length === 0} className="btn-primary" style={{ padding: '10px 20px', fontSize: 13.5, marginTop: 14 }}>
               {sending && 'Sending...'}
               {!sending && 'Send Viewing Request'}
             </button>

@@ -64,7 +64,7 @@ This repository contains the integrated implementation of **Project Increment 1 
    - Keyword search on property name, address and barangay (FR-013).
    - Filters for price range, room type, gender restriction and amenities (FR-014). Sorting by price is part of FR-018 (partial).
 3. **Viewing Appointments:**
-   - Students book a viewing for a room with a date (up to 60 days ahead), a fixed time slot and optional notes (FR-020). A Male only or Female only room can only be booked by a student of that gender.
+   - Students book a viewing for a room with a date (up to 60 days ahead), a fixed time slot and optional notes (FR-020). A Male only or Female only room can only be booked by a student of that gender. Time slots already confirmed for that room and date are hidden from the list.
    - Landlords see requests at `/landlord/appointments` and confirm or decline them, then mark confirmed visits as completed (FR-021).
    - Students track and cancel their requests at `/student/appointments` (FR-022).
    - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024, partial: booked slots are not yet hidden in the picker).
@@ -196,7 +196,7 @@ cd backend
 ### Search and Appointment Endpoints
 - `GET /api/student/rooms` - Search available rooms with keyword, price, type, gender, amenity and sort parameters (*Requires `ROLE_STUDENT`*)
 - `GET /api/student/rooms/{id}` - Get one room's details (*Requires `ROLE_STUDENT`*)
-- `GET /api/student/appointments/time-slots` - List the bookable time slots (*Requires `ROLE_STUDENT`*)
+- `GET /api/student/appointments/time-slots` - List the bookable time slots. Add `?roomId=&date=` to leave out slots already confirmed for that room and date (*Requires `ROLE_STUDENT`*)
 - `POST /api/student/appointments` - Request a viewing (*Requires `ROLE_STUDENT`*)
 - `GET /api/student/appointments` - List my viewing requests (*Requires `ROLE_STUDENT`*)
 - `PATCH /api/student/appointments/{id}/cancel` - Cancel my viewing request (*Requires `ROLE_STUDENT`*)

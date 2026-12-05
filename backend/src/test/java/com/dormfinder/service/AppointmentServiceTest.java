@@ -25,9 +25,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -149,6 +151,19 @@ class AppointmentServiceTest {
         AppointmentDTO result = appointmentService.requestViewing("student@cit.edu", request(LocalDate.now().plusDays(3), "9:00 AM - 10:00 AM"));
 
         assertEquals(AppointmentStatus.PENDING, result.getStatus());
+    }
+
+    @Test
+    void availableTimeSlotsLeaveOutConfirmedSlot() {
+        LocalDate date = LocalDate.now().plusDays(4);
+        ViewingAppointment confirmed = appointment(AppointmentStatus.CONFIRMED, date);
+        when(roomListingRepository.findById(20L)).thenReturn(Optional.of(room));
+        when(appointmentRepository.findByRoomAndPreferredDateAndStatus(room, date, AppointmentStatus.CONFIRMED)).thenReturn(List.of(confirmed));
+
+        List<String> slots = appointmentService.getAvailableTimeSlots(20L, date);
+
+        assertEquals(AppointmentService.TIME_SLOTS.size() - 1, slots.size());
+        assertFalse(slots.contains("9:00 AM - 10:00 AM"));
     }
 
     @Test
