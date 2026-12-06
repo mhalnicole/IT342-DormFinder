@@ -11,6 +11,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import UserProfile from './pages/UserProfile';
 import Unauthorized from './pages/Unauthorized';
+import NotFound from './pages/NotFound';
 import StudentDashboard from './pages/student/StudentDashboard';
 import LandlordDashboard from './pages/landlord/LandlordDashboard';
 import MyListings from './pages/landlord/MyListings';
@@ -80,7 +81,7 @@ export default function App() {
               </Route>
 
               <Route path="/" element={<HomeRedirect />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
         </div>

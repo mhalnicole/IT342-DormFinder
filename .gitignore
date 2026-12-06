@@ -14,5 +14,10 @@ frontend/dist/
 frontend/.vite/
 *.log
 
+.env
+.env.*
+*.env
+backend/src/main/resources/application-local.properties
+
 Thumbs.db
 .DS_Store

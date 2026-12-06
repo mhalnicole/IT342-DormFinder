@@ -18,6 +18,11 @@ export async function request(endpoint, options = {}) {
 
   const data = await response.json().catch(() => null);
 
+  if (response.status === 401 && token) {
+    localStorage.removeItem('dormfinder_token');
+    window.location.href = '/login?expired=true';
+  }
+
   if (!response.ok) {
     const error = new Error((data && data.message) || `HTTP Error ${response.status}`);
     error.status = response.status;

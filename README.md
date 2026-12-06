@@ -118,7 +118,24 @@ Open your MySQL or MariaDB command line (or phpMyAdmin / MySQL Workbench) and ru
 ```sql
 CREATE DATABASE IF NOT EXISTS dormfinder_db;
 ```
-> **Note:** The backend is configured in `backend/src/main/resources/application.properties` with default user `root` and empty password `""`.
+> **Note:** By default the backend connects as user `root` with an empty password (the XAMPP default). Change this with the environment variables below.
+
+### Environment Variables
+No secrets are stored in the repository. The backend reads them from environment variables:
+
+| Variable | Needed? | Default when not set |
+| --- | --- | --- |
+| `JWT_SECRET` | Recommended | A random key is made at startup, so everyone must log in again after a restart. Use at least 32 characters. |
+| `DB_URL` | Optional | `jdbc:mariadb://localhost:3306/dormfinder_db?createDatabaseIfNotExist=true` |
+| `DB_USERNAME` | Optional | `root` |
+| `DB_PASSWORD` | Optional | empty |
+| `FRONTEND_URL` | Optional | `http://localhost:5173` (the only origin CORS allows, also used in reset links) |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Optional | Reset links are printed in the backend console instead of emailed |
+
+Example in Windows PowerShell, before starting the backend:
+```bash
+$env:JWT_SECRET="replace-with-a-long-random-string-of-32-or-more-characters"
+```
 
 ### Step 3: Run the Spring Boot Backend
 Open a terminal in the `backend` folder:
