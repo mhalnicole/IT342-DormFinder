@@ -72,6 +72,13 @@ This repository contains the integrated implementation of **Project Increment 1 
 
 Not included in Increment 3 (planned for later): room photo upload and ordering with Cloudinary (FR-009, FR-012), and Google Maps geocoding, map and distance features (FR-015 to FR-017).
 
+### Project Hardening
+1. **Error responses:** Every API error returns the same JSON shape (`success`, `message`) with the right status code: 400 for bad input, 401 for a missing or expired login, 403 for the wrong role, 404 for a missing record or another user's record, 409 for duplicates and conflicts, 503 when an outside service is down, and 500 with a general message (no stack traces).
+2. **Pagination:** Room search and the admin user list return one page at a time (`page`, `size`, `totalElements`, `totalPages`). The pages show Previous and Next buttons.
+3. **Data safety:** A room or property with pending or confirmed viewings cannot be deleted (409). Save, confirm, decline, cancel and upload buttons are disabled while a request is running, so a double click does not send it twice.
+4. **Room photos (Cloudinary, FR-009, one photo per room):** Landlords upload a JPG, PNG or WEBP photo up to 5 MB from My Listings. The photo is shown on the room card in search.
+5. **Outside services:** Gmail SMTP and Cloudinary both use connect and read timeouts. If either one is down or not set up, the app does not crash. The user sees a clear message and the backend logs the cause.
+
 ---
 
 ## 3. Technology Stack
@@ -131,6 +138,7 @@ No secrets are stored in the repository. The backend reads them from environment
 | `DB_PASSWORD` | Optional | empty |
 | `FRONTEND_URL` | Optional | `http://localhost:5173` (the only origin CORS allows, also used in reset links) |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | Optional | Reset links are printed in the backend console instead of emailed |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Optional | Photo upload shows "Photo upload is not available right now" |
 
 Example in Windows PowerShell, before starting the backend:
 ```bash
@@ -167,7 +175,17 @@ Forgot Password sends the reset link by email through Gmail. Create a Gmail App 
 $env:MAIL_USERNAME="yourgmail@gmail.com"
 $env:MAIL_PASSWORD="your-16-character-app-password"
 ```
-If they are not set, the backend prints the reset link in its console instead of sending an email.
+If they are not set, the backend prints the reset link in its console instead of sending an email. If Gmail cannot be reached within 5 seconds, the user sees "We could not send the reset email right now."
+
+### Step 6 (Optional): Set Up Room Photos
+Create a free Cloudinary account, open the dashboard and copy the cloud name, API key and API secret. Set them before starting the backend:
+```bash
+# Windows PowerShell:
+$env:CLOUDINARY_CLOUD_NAME="your-cloud-name"
+$env:CLOUDINARY_API_KEY="your-api-key"
+$env:CLOUDINARY_API_SECRET="your-api-secret"
+```
+The keys stay on the backend only. The browser never sees them.
 
 ### Running the Tests
 ```bash
@@ -197,21 +215,22 @@ cd backend
 - `GET /api/student/dashboard` - Retrieve student-specific metrics and profile (*Requires `ROLE_STUDENT`*)
 - `GET /api/landlord/dashboard` - Retrieve landlord property, room and viewing request counts (*Requires `ROLE_LANDLORD`*)
 - `GET /api/admin/dashboard` - Retrieve system health and user counts (*Requires `ROLE_ADMIN`*)
-- `GET /api/admin/users` - Retrieve complete registered user directory (*Requires `ROLE_ADMIN`*)
+- `GET /api/admin/users` - List registered users one page at a time. Optional `keyword`, `page` (from 0) and `size` (1 to 50, default 10) (*Requires `ROLE_ADMIN`*)
 - `PATCH /api/admin/users/{id}/toggle-status` - Activate or deactivate an account (*Requires `ROLE_ADMIN`*)
 
 ### Listing Endpoints (*Requires `ROLE_LANDLORD`*)
 - `GET /api/landlord/properties` - List my properties with their rooms
 - `POST /api/landlord/properties` - Create a property
 - `PUT /api/landlord/properties/{id}` - Update a property
-- `DELETE /api/landlord/properties/{id}` - Delete a property and its rooms
+- `DELETE /api/landlord/properties/{id}` - Delete a property and its rooms (blocked with 409 while a room has pending or confirmed viewings)
 - `POST /api/landlord/properties/{id}/rooms` - Add a room to a property
 - `PUT /api/landlord/rooms/{id}` - Update a room
 - `PATCH /api/landlord/rooms/{id}/status` - Change a room's availability status
-- `DELETE /api/landlord/rooms/{id}` - Delete a room
+- `POST /api/landlord/rooms/{id}/photo` - Upload a room photo to Cloudinary (form field `file`, JPG, PNG or WEBP, up to 5 MB)
+- `DELETE /api/landlord/rooms/{id}` - Delete a room (blocked with 409 while it has pending or confirmed viewings)
 
 ### Search and Appointment Endpoints
-- `GET /api/student/rooms` - Search available rooms with keyword, price, type, gender, amenity and sort parameters (*Requires `ROLE_STUDENT`*)
+- `GET /api/student/rooms` - Search available rooms with keyword, price, type, gender, amenity and sort parameters, plus `page` (from 0) and `size` (1 to 50, default 9) (*Requires `ROLE_STUDENT`*)
 - `GET /api/student/rooms/{id}` - Get one room's details (*Requires `ROLE_STUDENT`*)
 - `GET /api/student/appointments/time-slots` - List the bookable time slots. Add `?roomId=&date=` to leave out slots already confirmed for that room and date (*Requires `ROLE_STUDENT`*)
 - `POST /api/student/appointments` - Request a viewing (*Requires `ROLE_STUDENT`*)

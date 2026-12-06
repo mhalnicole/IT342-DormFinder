@@ -1,5 +1,7 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ResourceNotFoundException;
+import com.dormfinder.exception.ConflictException;
 import com.dormfinder.dto.AuthResponse;
 import com.dormfinder.dto.LoginRequest;
 import com.dormfinder.dto.RegisterRequest;
@@ -48,7 +50,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail().trim().toLowerCase())) {
-            throw new IllegalArgumentException("The email address '" + request.getEmail() + "' is already registered.");
+            throw new ConflictException("The email address '" + request.getEmail() + "' is already registered.");
         }
 
         if (request.getRole() == Role.ADMIN) {
@@ -106,7 +108,7 @@ public class AuthService {
         }
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("User record not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User record not found."));
 
         if (!user.isActive()) {
             throw new DisabledException("Your account is currently disabled. Please contact system support.");
@@ -119,7 +121,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse getCurrentUser(String email) {
         User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("User not found with email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         String token = jwtUtil.generateToken(user);
         return buildAuthResponse(user, token);
     }

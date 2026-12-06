@@ -1,5 +1,6 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ExternalServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,8 +41,10 @@ public class EmailService {
 
         try {
             mailSender.send(message);
+            logger.info("Password reset email sent to {}", toAddress);
         } catch (MailException ex) {
-            logger.error("Could not send password reset email to {}", toAddress, ex);
+            logger.error("Gmail SMTP failed while sending a password reset email to {}: {}", toAddress, ex.getMessage());
+            throw new ExternalServiceException("We could not send the reset email right now. Please try again in a few minutes.", ex);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ResourceNotFoundException;
 import com.dormfinder.dto.ChangePasswordRequest;
 import com.dormfinder.dto.UpdateProfileRequest;
 import com.dormfinder.dto.UserProfileDTO;
@@ -38,14 +39,14 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserProfileDTO getUserProfile(String email) {
         User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("User not found with email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         return buildUserProfileDTO(user);
     }
 
     @Transactional
     public UserProfileDTO updateUserProfile(String email, UpdateProfileRequest request) {
         User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("User not found with email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         user.setFirstName(request.getFirstName().trim());
         user.setLastName(request.getLastName().trim());
@@ -98,7 +99,7 @@ public class UserService {
     @Transactional
     public void changePassword(String email, ChangePasswordRequest request) {
         User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("User not found with email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
             throw new BadCredentialsException("The current password entered is incorrect.");

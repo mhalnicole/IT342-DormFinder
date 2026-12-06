@@ -1,5 +1,6 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ConflictException;
 import com.dormfinder.dto.AppointmentDTO;
 import com.dormfinder.dto.AppointmentRequest;
 import com.dormfinder.entity.AppointmentStatus;
@@ -192,7 +193,7 @@ class AppointmentServiceTest {
         when(roomListingRepository.findById(20L)).thenReturn(Optional.of(room));
         when(appointmentRepository.existsByStudentAndRoomAndStatusIn(any(), any(), anyList())).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ConflictException.class,
                 () -> appointmentService.requestViewing("student@cit.edu", request(LocalDate.now().plusDays(3), "9:00 AM - 10:00 AM")));
     }
 

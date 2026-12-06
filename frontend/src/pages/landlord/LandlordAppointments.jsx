@@ -13,6 +13,7 @@ export default function LandlordAppointments() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [filter, setFilter] = useState('ALL');
+  const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
     loadAppointments();
@@ -30,6 +31,10 @@ export default function LandlordAppointments() {
   }
 
   async function updateAppointment(appointment, action) {
+    if (busyId !== null) {
+      return;
+    }
+    setBusyId(appointment.id);
     setError('');
     setSuccess('');
     try {
@@ -38,6 +43,8 @@ export default function LandlordAppointments() {
       loadAppointments();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -124,12 +131,12 @@ export default function LandlordAppointments() {
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               {appointment.status === 'PENDING' && (
                 <>
-                  <button className="btn-primary" style={{ padding: '7px 14px', fontSize: 12 }} onClick={() => handleConfirm(appointment)}>Confirm</button>
-                  <button style={dangerButtonStyle} onClick={() => handleDecline(appointment)}>Decline</button>
+                  <button className="btn-primary" style={{ padding: '7px 14px', fontSize: 12 }} disabled={busyId === appointment.id} onClick={() => handleConfirm(appointment)}>Confirm</button>
+                  <button style={dangerButtonStyle} disabled={busyId === appointment.id} onClick={() => handleDecline(appointment)}>Decline</button>
                 </>
               )}
               {appointment.status === 'CONFIRMED' && (
-                <button style={smallButtonStyle} onClick={() => handleComplete(appointment)}>Mark Completed</button>
+                <button style={smallButtonStyle} disabled={busyId === appointment.id} onClick={() => handleComplete(appointment)}>Mark Completed</button>
               )}
             </div>
           </div>

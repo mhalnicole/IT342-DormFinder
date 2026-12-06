@@ -15,6 +15,7 @@ public interface ViewingAppointmentRepository extends JpaRepository<ViewingAppoi
     List<ViewingAppointment> findByStudentOrderByPreferredDateDesc(User student);
     List<ViewingAppointment> findByRoomPropertyLandlordOrderByPreferredDateDesc(User landlord);
     List<ViewingAppointment> findByRoom(RoomListing room);
+    boolean existsByRoomAndStatusIn(RoomListing room, List<AppointmentStatus> statuses);
     boolean existsByStudentAndRoomAndStatusIn(User student, RoomListing room, List<AppointmentStatus> statuses);
     List<ViewingAppointment> findByRoomAndPreferredDateAndStatus(RoomListing room, LocalDate preferredDate, AppointmentStatus status);
     boolean existsByRoomAndPreferredDateAndTimeSlotAndStatus(RoomListing room, LocalDate preferredDate, String timeSlot, AppointmentStatus status);

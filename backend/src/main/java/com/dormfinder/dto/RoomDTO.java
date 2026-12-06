@@ -53,7 +53,12 @@ public class RoomDTO {
 
     private String landlordPhone;
 
+    private String photoUrl;
+
     public RoomDTO() {}
+
+    public String getPhotoUrl() { return photoUrl; }
+    public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
