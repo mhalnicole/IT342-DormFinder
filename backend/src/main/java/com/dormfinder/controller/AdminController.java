@@ -1,6 +1,7 @@
 package com.dormfinder.controller;
 
 import com.dormfinder.dto.ApiResponse;
+import com.dormfinder.dto.PageResponse;
 import com.dormfinder.dto.UserSummaryDTO;
 import com.dormfinder.service.AdminService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -26,8 +26,11 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<ApiResponse<List<UserSummaryDTO>>> getAllUsers() {
-        List<UserSummaryDTO> users = adminService.getAllUsers();
+    public ResponseEntity<ApiResponse<PageResponse<UserSummaryDTO>>> getUsers(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        PageResponse<UserSummaryDTO> users = adminService.getUsers(keyword, page, size);
         return ResponseEntity.ok(ApiResponse.success("Registered users list retrieved successfully", users));
     }
 

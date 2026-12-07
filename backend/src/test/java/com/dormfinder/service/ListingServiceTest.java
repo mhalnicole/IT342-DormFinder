@@ -1,5 +1,7 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import com.dormfinder.dto.RoomDTO;
 import com.dormfinder.dto.RoomRequest;
 import com.dormfinder.entity.GenderRestriction;
@@ -130,7 +132,7 @@ class ListingServiceTest {
         when(userRepository.findByEmail("other@dormfinder.com")).thenReturn(Optional.of(otherLandlord));
         when(propertyRepository.findById(10L)).thenReturn(Optional.of(property));
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ResourceNotFoundException.class,
                 () -> listingService.addRoom("other@dormfinder.com", 10L, roomRequest(RoomType.SHARED, 4, 3)));
     }
 
@@ -139,7 +141,7 @@ class ListingServiceTest {
         User student = new User("student@cit.edu", "hash", "Juan", "Dela Cruz", "09171234567", Role.STUDENT);
         when(userRepository.findByEmail("student@cit.edu")).thenReturn(Optional.of(student));
 
-        assertThrows(IllegalArgumentException.class, () -> listingService.getMyProperties("student@cit.edu"));
+        assertThrows(AccessDeniedException.class, () -> listingService.getMyProperties("student@cit.edu"));
     }
 
     @Test

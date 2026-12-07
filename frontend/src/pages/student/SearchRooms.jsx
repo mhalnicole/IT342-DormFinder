@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Search, MapPin, BedDouble, X } from 'lucide-react';
 import { api } from '../../services/api';
+import Pagination from '../../components/Pagination';
 import PageHero from '../../components/PageHero';
 import {
   ROOM_TYPES, GENDERS,
@@ -41,6 +42,10 @@ export default function SearchRooms() {
   const location = useLocation();
   const [filters, setFilters] = useState(startingFilters(location));
   const [rooms, setRooms] = useState([]);
+  const [appliedFilters, setAppliedFilters] = useState(startingFilters(location));
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalRooms, setTotalRooms] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -53,7 +58,7 @@ export default function SearchRooms() {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    searchRooms(filters);
+    searchRooms(filters, 0);
   }, []);
 
   async function loadFreeSlots(roomId, date) {
@@ -74,9 +79,10 @@ export default function SearchRooms() {
     }
   }
 
-  async function searchRooms(currentFilters) {
+  async function searchRooms(currentFilters, pageNumber) {
     setLoading(true);
     setError('');
+    setAppliedFilters(currentFilters);
     const params = new URLSearchParams();
     if (currentFilters.keyword.trim() !== '') params.append('keyword', currentFilters.keyword.trim());
     if (currentFilters.minPrice !== '') params.append('minPrice', currentFilters.minPrice);
@@ -88,10 +94,14 @@ export default function SearchRooms() {
     if (currentFilters.privateBathroom) params.append('privateBathroom', 'true');
     if (currentFilters.kitchenAccess) params.append('kitchenAccess', 'true');
     params.append('sort', currentFilters.sort);
+    params.append('page', pageNumber);
 
     try {
       const res = await api.get('/student/rooms?' + params.toString());
-      setRooms(res.data);
+      setRooms(res.data.content);
+      setPage(res.data.page);
+      setTotalPages(res.data.totalPages);
+      setTotalRooms(res.data.totalElements);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -113,12 +123,17 @@ export default function SearchRooms() {
       setError('Minimum price cannot be higher than maximum price.');
       return;
     }
-    searchRooms(filters);
+    searchRooms(filters, 0);
   }
 
   function handleClear() {
     setFilters(emptyFilters);
-    searchRooms(emptyFilters);
+    searchRooms(emptyFilters, 0);
+  }
+
+  function handlePageChange(newPage) {
+    searchRooms(appliedFilters, newPage);
+    window.scrollTo(0, 0);
   }
 
   function openBooking(room) {
@@ -161,8 +176,8 @@ export default function SearchRooms() {
     }
   }
 
-  let resultText = rooms.length + ' rooms found';
-  if (rooms.length === 1) {
+  let resultText = totalRooms + ' rooms found';
+  if (totalRooms === 1) {
     resultText = '1 room found';
   }
 
@@ -290,8 +305,9 @@ export default function SearchRooms() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 18 }}>
               {rooms.map(room => (
                 <div key={room.id} className="card card-hover" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ height: 120, background: 'var(--surface-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-                    <BedDouble size={34} color="var(--line-strong)" />
+                  <div style={{ height: 160, background: 'var(--surface-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+                    {room.photoUrl && <img src={room.photoUrl} alt={room.roomName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    {!room.photoUrl && <BedDouble size={34} color="var(--line-strong)" />}
                     <span className="badge badge-gold" style={{ position: 'absolute', top: 12, left: 12 }}>{genderLabel(room.genderRestriction)}</span>
                   </div>
                   <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
@@ -309,6 +325,7 @@ export default function SearchRooms() {
                 </div>
               ))}
             </div>
+            <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
           </>
         )}
       </div>

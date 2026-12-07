@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Building, Plus, Pencil, Trash2, BedDouble } from 'lucide-react';
+import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus } from 'lucide-react';
 import { api } from '../../services/api';
 import PageHero from '../../components/PageHero';
 import {
@@ -45,6 +45,8 @@ export default function MyListings() {
   const [roomPropertyId, setRoomPropertyId] = useState(null);
   const [roomForm, setRoomForm] = useState(emptyRoom);
   const [editingRoomId, setEditingRoomId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [uploadingRoomId, setUploadingRoomId] = useState(null);
 
   useEffect(() => {
     loadProperties();
@@ -102,6 +104,10 @@ export default function MyListings() {
 
   async function handlePropertySubmit(e) {
     e.preventDefault();
+    if (saving) {
+      return;
+    }
+    setSaving(true);
     try {
       if (editingPropertyId) {
         await api.put('/landlord/properties/' + editingPropertyId, propertyForm);
@@ -114,6 +120,8 @@ export default function MyListings() {
       loadProperties();
     } catch (err) {
       showError(err.message);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -170,6 +178,10 @@ export default function MyListings() {
 
   async function handleRoomSubmit(e) {
     e.preventDefault();
+    if (saving) {
+      return;
+    }
+    setSaving(true);
     try {
       if (editingRoomId) {
         await api.put('/landlord/rooms/' + editingRoomId, roomForm);
@@ -182,7 +194,16 @@ export default function MyListings() {
       loadProperties();
     } catch (err) {
       showError(err.message);
+    } finally {
+      setSaving(false);
     }
+  }
+
+  function saveLabel(normalLabel) {
+    if (saving) {
+      return 'Saving...';
+    }
+    return normalLabel;
   }
 
   async function handleStatusChange(room, newStatus) {
@@ -193,6 +214,43 @@ export default function MyListings() {
     } catch (err) {
       showError(err.message);
     }
+  }
+
+  async function handlePhotoChange(room, e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) {
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showError('The photo is too large. Please upload an image up to 5 MB.');
+      return;
+    }
+    if (uploadingRoomId !== null) {
+      return;
+    }
+    setUploadingRoomId(room.id);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      await api.upload('/landlord/rooms/' + room.id + '/photo', formData);
+      showMessage('Photo uploaded for ' + room.roomName + '.');
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      setUploadingRoomId(null);
+    }
+  }
+
+  function photoButtonLabel(room) {
+    if (uploadingRoomId === room.id) {
+      return 'Uploading...';
+    }
+    if (room.photoUrl) {
+      return 'Change Photo';
+    }
+    return 'Add Photo';
   }
 
   async function handleDeleteRoom(room) {
@@ -284,7 +342,7 @@ export default function MyListings() {
               <textarea className="text-input" name="houseRules" rows={3} value={propertyForm.houseRules} onChange={handlePropertyChange} />
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-              <button type="submit" className="btn-primary" style={{ padding: '10px 18px', fontSize: 13 }}>Save Property</button>
+              <button type="submit" disabled={saving} className="btn-primary" style={{ padding: '10px 18px', fontSize: 13 }}>{saveLabel('Save Property')}</button>
               <button type="button" style={smallButtonStyle} onClick={cancelPropertyForm}>Cancel</button>
             </div>
           </form>
@@ -357,7 +415,7 @@ export default function MyListings() {
                   <label><input type="checkbox" name="kitchenAccess" checked={roomForm.kitchenAccess} onChange={handleRoomChange} /> Kitchen Access</label>
                 </div>
                 <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
-                  <button type="submit" className="btn-primary" style={{ padding: '8px 16px', fontSize: 13 }}>Save Room</button>
+                  <button type="submit" disabled={saving} className="btn-primary" style={{ padding: '8px 16px', fontSize: 13 }}>{saveLabel('Save Room')}</button>
                   <button type="button" style={smallButtonStyle} onClick={cancelRoomForm}>Cancel</button>
                 </div>
               </form>
@@ -367,6 +425,10 @@ export default function MyListings() {
               {property.rooms.length === 0 && <p style={{ fontSize: 13, color: 'var(--text-faint)' }}>No rooms yet. Add a room so students can find this property.</p>}
               {property.rooms.map(room => (
                 <div key={room.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '12px 14px', borderRadius: 10, background: 'var(--page)', border: '1px solid var(--surface-soft)', marginBottom: 8 }}>
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                    {room.photoUrl && (
+                      <img src={room.photoUrl} alt={room.roomName} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
+                    )}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <BedDouble size={15} style={{ color: 'var(--maroon)' }} />
@@ -378,7 +440,12 @@ export default function MyListings() {
                     </p>
                     <p style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 2 }}>{amenityList(room).join(', ') || 'No amenities listed'}</p>
                   </div>
+                  </div>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <label style={{ ...smallButtonStyle, cursor: 'pointer' }}>
+                      <ImagePlus size={12} /> {photoButtonLabel(room)}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} disabled={uploadingRoomId !== null} onChange={e => handlePhotoChange(room, e)} />
+                    </label>
                     <select className="text-input" style={{ width: 170, padding: '6px 10px', fontSize: 12 }} value={room.status} onChange={e => handleStatusChange(room, e.target.value)}>
                       {ROOM_STATUSES.map(s => <option key={s} value={s}>{roomStatusLabel(s)}</option>)}
                     </select>

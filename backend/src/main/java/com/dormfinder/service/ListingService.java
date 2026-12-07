@@ -1,9 +1,13 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ConflictException;
+import com.dormfinder.exception.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import com.dormfinder.dto.PropertyDTO;
 import com.dormfinder.dto.PropertyRequest;
 import com.dormfinder.dto.RoomDTO;
 import com.dormfinder.dto.RoomRequest;
+import com.dormfinder.entity.AppointmentStatus;
 import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.Property;
 import com.dormfinder.entity.Role;
@@ -18,6 +22,7 @@ import com.dormfinder.repository.ViewingAppointmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -26,6 +31,8 @@ import java.util.List;
 
 @Service
 public class ListingService {
+
+    private static final long MAX_PHOTO_BYTES = 5L * 1024 * 1024;
 
     @Autowired
     private UserRepository userRepository;
@@ -38,6 +45,9 @@ public class ListingService {
 
     @Autowired
     private ViewingAppointmentRepository appointmentRepository;
+
+    @Autowired
+    private CloudinaryService cloudinaryService;
 
     @Transactional(readOnly = true)
     public List<PropertyDTO> getMyProperties(String email) {
@@ -72,6 +82,9 @@ public class ListingService {
     public void deleteProperty(String email, Long propertyId) {
         User landlord = findLandlord(email);
         Property property = findOwnedProperty(landlord, propertyId);
+        for (RoomListing room : property.getRooms()) {
+            checkNoActiveViewings(room);
+        }
         for (RoomListing room : property.getRooms()) {
             appointmentRepository.deleteAll(appointmentRepository.findByRoom(room));
         }
@@ -117,6 +130,7 @@ public class ListingService {
     public void deleteRoom(String email, Long roomId) {
         User landlord = findLandlord(email);
         RoomListing room = findOwnedRoom(landlord, roomId);
+        checkNoActiveViewings(room);
         appointmentRepository.deleteAll(appointmentRepository.findByRoom(room));
         room.getProperty().getRooms().remove(room);
         roomListingRepository.delete(room);
@@ -180,33 +194,66 @@ public class ListingService {
     @Transactional(readOnly = true)
     public RoomDTO getRoomDetails(Long roomId) {
         RoomListing room = roomListingRepository.findById(roomId)
-                .orElseThrow(() -> new IllegalArgumentException("Room listing not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Room listing not found."));
         return toRoomDTO(room);
+    }
+
+    @Transactional
+    public RoomDTO uploadRoomPhoto(String email, Long roomId, MultipartFile file) {
+        User landlord = findLandlord(email);
+        RoomListing room = findOwnedRoom(landlord, roomId);
+        checkPhotoFile(file);
+
+        String photoUrl = cloudinaryService.uploadImage(file);
+        room.setPhotoUrl(photoUrl);
+        RoomListing saved = roomListingRepository.save(room);
+        return toRoomDTO(saved);
+    }
+
+    private void checkPhotoFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Please choose a photo to upload.");
+        }
+        String type = file.getContentType();
+        boolean allowed = "image/jpeg".equals(type) || "image/png".equals(type) || "image/webp".equals(type);
+        if (!allowed) {
+            throw new IllegalArgumentException("Only JPG, PNG or WEBP photos are allowed.");
+        }
+        if (file.getSize() > MAX_PHOTO_BYTES) {
+            throw new IllegalArgumentException("The photo is too large. Please upload an image up to 5 MB.");
+        }
+    }
+
+    private void checkNoActiveViewings(RoomListing room) {
+        List<AppointmentStatus> activeStatuses = List.of(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED);
+        if (appointmentRepository.existsByRoomAndStatusIn(room, activeStatuses)) {
+            throw new ConflictException(room.getRoomName() + " still has pending or confirmed viewings. Decline or finish them before deleting.");
+        }
     }
 
     private User findLandlord(String email) {
         User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         if (user.getRole() != Role.LANDLORD) {
-            throw new IllegalArgumentException("Only landlords can manage listings.");
+            throw new AccessDeniedException("Only landlords can manage listings.");
         }
         return user;
     }
 
     private Property findOwnedProperty(User landlord, Long propertyId) {
         Property property = propertyRepository.findById(propertyId)
-                .orElseThrow(() -> new IllegalArgumentException("Property not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Property not found."));
         if (!property.getLandlord().getId().equals(landlord.getId())) {
-            throw new IllegalArgumentException("Property not found.");
+            throw new ResourceNotFoundException("Property not found.");
         }
         return property;
     }
 
     private RoomListing findOwnedRoom(User landlord, Long roomId) {
         RoomListing room = roomListingRepository.findById(roomId)
-                .orElseThrow(() -> new IllegalArgumentException("Room listing not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Room listing not found."));
         if (!room.getProperty().getLandlord().getId().equals(landlord.getId())) {
-            throw new IllegalArgumentException("Room listing not found.");
+            throw new ResourceNotFoundException("Room listing not found.");
         }
         return room;
     }
@@ -298,6 +345,7 @@ public class ListingService {
         dto.setHouseRules(property.getHouseRules());
         dto.setLandlordName(landlord.getFirstName() + " " + landlord.getLastName());
         dto.setLandlordPhone(landlord.getPhoneNumber());
+        dto.setPhotoUrl(room.getPhotoUrl());
         return dto;
     }
 }

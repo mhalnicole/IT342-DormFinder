@@ -1,6 +1,7 @@
 package com.dormfinder.controller;
 
 import com.dormfinder.dto.ApiResponse;
+import com.dormfinder.dto.PageResponse;
 import com.dormfinder.dto.RoomDTO;
 import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.RoomType;
@@ -22,7 +23,7 @@ public class RoomSearchController {
     private ListingService listingService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<RoomDTO>>> searchRooms(
+    public ResponseEntity<ApiResponse<PageResponse<RoomDTO>>> searchRooms(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
@@ -32,9 +33,13 @@ public class RoomSearchController {
             @RequestParam(required = false) Boolean aircon,
             @RequestParam(required = false) Boolean privateBathroom,
             @RequestParam(required = false) Boolean kitchenAccess,
-            @RequestParam(required = false) String sort) {
+            @RequestParam(required = false) String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "9") int size) {
+        PageResponse.checkPageValues(page, size);
         List<RoomDTO> rooms = listingService.searchRooms(keyword, minPrice, maxPrice, roomType, gender, wifi, aircon, privateBathroom, kitchenAccess, sort);
-        return ResponseEntity.ok(ApiResponse.success("Found " + rooms.size() + " available rooms.", rooms));
+        PageResponse<RoomDTO> result = PageResponse.fromList(rooms, page, size);
+        return ResponseEntity.ok(ApiResponse.success("Found " + rooms.size() + " available rooms.", result));
     }
 
     @GetMapping("/{id}")

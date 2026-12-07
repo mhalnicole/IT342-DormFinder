@@ -13,6 +13,7 @@ export default function MyAppointments() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
     loadAppointments();
@@ -34,6 +35,10 @@ export default function MyAppointments() {
     if (!ok) {
       return;
     }
+    if (busyId !== null) {
+      return;
+    }
+    setBusyId(appointment.id);
     setError('');
     setSuccess('');
     try {
@@ -42,6 +47,8 @@ export default function MyAppointments() {
       loadAppointments();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -85,7 +92,7 @@ export default function MyAppointments() {
             </div>
             {canCancel(appointment) && (
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                <button style={dangerButtonStyle} onClick={() => handleCancel(appointment)}>Cancel</button>
+                <button style={dangerButtonStyle} disabled={busyId === appointment.id} onClick={() => handleCancel(appointment)}>Cancel</button>
               </div>
             )}
           </div>

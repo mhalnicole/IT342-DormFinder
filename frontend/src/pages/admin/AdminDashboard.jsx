@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { Users, GraduationCap, Building, Database, RefreshCw, CheckCircle, XCircle, Search } from 'lucide-react';
 import PageHero from '../../components/PageHero';
+import Pagination from '../../components/Pagination';
 
 const StatCard = ({ icon, label, value, sub, subColor, iconBg, iconColor }) => (
   <div className="card card-hover" style={{ padding: '20px 22px', display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -30,32 +31,74 @@ export default function AdminDashboard() {
   const [loading, setLoading]         = useState(true);
   const [actionMsg, setActionMsg]     = useState('');
   const [searchTerm, setSearchTerm]   = useState('');
+  const [page, setPage]               = useState(0);
+  const [totalPages, setTotalPages]   = useState(0);
+  const [loadError, setLoadError]     = useState('');
+  const [busyId, setBusyId]           = useState(null);
 
-  const load = async () => {
-    setLoading(true); setActionMsg('');
+  async function loadMetrics() {
     try {
-      const [mR, uR] = await Promise.all([api.get('/admin/dashboard'), api.get('/admin/users')]);
-      if (mR?.success) setMetrics(mR.data);
-      if (uR?.success) setUsersList(uR.data);
-    } catch(e){ console.error(e); }
-    finally { setLoading(false); }
-  };
-  useEffect(() => { load(); }, []);
+      const response = await api.get('/admin/dashboard');
+      setMetrics(response.data);
+    } catch (e) {
+      setLoadError(e.message);
+    }
+  }
+
+  async function loadUsers(keyword, pageNumber) {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const params = new URLSearchParams();
+      if (keyword.trim() !== '') {
+        params.append('keyword', keyword.trim());
+      }
+      params.append('page', pageNumber);
+      const response = await api.get('/admin/users?' + params.toString());
+      setUsersList(response.data.content);
+      setPage(response.data.page);
+      setTotalPages(response.data.totalPages);
+    } catch (e) {
+      setLoadError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function load() {
+    setActionMsg('');
+    loadMetrics();
+    loadUsers(searchTerm, page);
+  }
+
+  useEffect(() => {
+    loadMetrics();
+  }, []);
+
+  useEffect(() => {
+    loadUsers(searchTerm, 0);
+  }, [searchTerm]);
+
+  function handlePageChange(newPage) {
+    loadUsers(searchTerm, newPage);
+  }
 
   const toggle = async (id, active) => {
+    if (busyId !== null) {
+      return;
+    }
+    setBusyId(id);
     try {
       const r = await api.patch(`/admin/users/${id}/toggle-status`);
       if (r?.success) {
         setActionMsg(`User #${id} has been ${active ? 'deactivated' : 'reactivated'} successfully.`);
         load();
       }
-    } catch(e){ alert(e.message || 'Failed to update user status.'); }
+    } catch(e){ setLoadError(e.message || 'Failed to update user status.'); }
+    finally { setBusyId(null); }
   };
 
-  const filtered = usersList.filter(u => {
-    const q = searchTerm.toLowerCase();
-    return u.email.toLowerCase().includes(q) || u.firstName.toLowerCase().includes(q) || u.lastName.toLowerCase().includes(q) || u.role.toLowerCase().includes(q);
-  });
+  const filtered = usersList;
 
   return (
     <>
@@ -66,6 +109,12 @@ export default function AdminDashboard() {
       </PageHero>
 
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '28px 24px 48px' }}>
+        {loadError && (
+          <div style={{ marginBottom: 20, padding: '12px 18px', borderRadius: 10, background: 'var(--danger-soft)', border: '1px solid #f3c4bf', color: 'var(--danger)', fontSize: 13.5 }}>
+            {loadError}
+          </div>
+        )}
+
         {actionMsg && (
           <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 18px', borderRadius: 10, background: 'var(--success-soft)', border: '1px solid #cfe3c4', color: 'var(--success)', fontSize: 13.5 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><CheckCircle size={16}/>{actionMsg}</div>
@@ -122,7 +171,7 @@ export default function AdminDashboard() {
               <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)', pointerEvents: 'none' }}/>
               <input
                 type="text"
-                placeholder="Search name, email, or role..."
+                placeholder="Search name or email..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 className="text-input text-input-icon"
@@ -168,6 +217,7 @@ export default function AdminDashboard() {
                         {u.role !== 'ADMIN' ? (
                           <button
                             onClick={() => toggle(u.id, u.active)}
+                            disabled={busyId === u.id}
                             style={{
                               padding: '6px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s ease',
                               ...(u.active
@@ -194,6 +244,9 @@ export default function AdminDashboard() {
                 )}
               </tbody>
             </table>
+          </div>
+          <div style={{ paddingBottom: 18 }}>
+            <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
           </div>
         </div>
 
