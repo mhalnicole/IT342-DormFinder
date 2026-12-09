@@ -24,7 +24,7 @@ export default function NotFound() {
         <div style={{ width: 64, height: 64, borderRadius: 18, background: 'var(--gold-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
           <SearchX size={30} color="var(--gold-dark)" />
         </div>
-        <span className="badge badge-gold" style={{ marginBottom: 12 }}>Error 404</span>
+
         <h1 style={{ fontSize: 24, fontWeight: 800, color: 'var(--ink)', marginBottom: 8 }}>Page not found</h1>
         <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 24 }}>
           The page you are looking for does not exist or may have been moved.

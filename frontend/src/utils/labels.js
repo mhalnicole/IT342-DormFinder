@@ -45,6 +45,38 @@ export function statusPillClass(status) {
   return 'badge badge-red';
 }
 
+export function verificationLabel(status) {
+  if (status === 'APPROVED') return 'Verified';
+  if (status === 'REJECTED') return 'Rejected';
+  if (status === 'NEEDS_RESUBMISSION') return 'Needs resubmission';
+  return 'Pending review';
+}
+
+export function verificationPillClass(status) {
+  if (status === 'APPROVED') return 'badge badge-green';
+  if (status === 'REJECTED') return 'badge badge-red';
+  if (status === 'NEEDS_RESUBMISSION') return 'badge badge-blue';
+  return 'badge badge-gold';
+}
+
+export function roomPhotoUrls(room) {
+  const urls = [];
+  for (const photo of room.photos || []) {
+    urls.push(photo.url);
+  }
+  if (urls.length === 0 && room.photoUrl) {
+    urls.push(room.photoUrl);
+  }
+  return urls;
+}
+
+export function countLabel(count, singular, plural) {
+  if (count === 1) {
+    return count + ' ' + singular;
+  }
+  return count + ' ' + plural;
+}
+
 export function formatPeso(amount) {
   return 'PHP ' + Number(amount).toLocaleString('en-PH', { minimumFractionDigits: 2 });
 }
@@ -62,5 +94,5 @@ export const pageStyle = { maxWidth: 1100, margin: '0 auto', padding: '28px 24px
 export const labelStyle = { display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 };
 export const errorStyle = { marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'var(--danger-soft)', border: '1px solid rgba(180, 35, 24, 0.25)', color: 'var(--danger)', fontSize: 13.5 };
 export const successStyle = { marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'var(--success-soft)', border: '1px solid rgba(47, 107, 26, 0.25)', color: 'var(--success)', fontSize: 13.5 };
-export const smallButtonStyle = { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 999, background: 'var(--white)', border: '1px solid var(--line-strong)', color: 'var(--ink-soft)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' };
-export const dangerButtonStyle = { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 999, background: 'var(--white)', border: '1px solid rgba(180, 35, 24, 0.35)', color: 'var(--danger)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' };
+export const smallButtonStyle = { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 999, background: 'var(--white)', border: '1px solid var(--line-strong)', color: 'var(--ink-soft)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' };
+export const dangerButtonStyle = { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 999, background: 'var(--white)', border: '1px solid rgba(180, 35, 24, 0.35)', color: 'var(--danger)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' };

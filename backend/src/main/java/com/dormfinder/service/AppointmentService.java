@@ -57,6 +57,9 @@ public class AppointmentService {
         if (room.getStatus() != RoomStatus.AVAILABLE) {
             throw new IllegalArgumentException("This room is not available for viewing right now.");
         }
+        if (!room.getProperty().isApproved()) {
+            throw new IllegalArgumentException("This place is still waiting for admin verification.");
+        }
         checkGenderRestriction(student, room);
         if (!TIME_SLOTS.contains(request.getTimeSlot())) {
             throw new IllegalArgumentException("Please choose one of the available time slots.");

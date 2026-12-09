@@ -26,7 +26,7 @@ This repository contains the integrated implementation of **Project Increment 1 
 ### Increment 1 Core Features (Preserved & Fully Operational)
 1. **User Account Creation (Registration):**
    - Dual-role registration workflow supporting **College Students** and **Boarding House Landlords**.
-   - Input field validation, duplicate account prevention, and password hashing with **BCrypt (strength 12)**.
+   - Input field validation, duplicate account prevention, and password hashing with **BCrypt (strength 12)**. Passwords need at least 8 characters, the same rule as reset and change password.
    - Atomic database persistence across relational tables (`users`, `student_profiles`, `landlord_profiles`).
 2. **User Login and Logout:**
    - Authenticates credentials via Spring Security's `AuthenticationManager`.
@@ -44,7 +44,7 @@ This repository contains the integrated implementation of **Project Increment 1 
    - **Profile Isolation:** SecurityContext-backed user resolution guarantees users can only update their own records, preventing unauthorized profile modifications.
 2. **Reset Password (Forgot Password):**
    - Accessible from the login screen (`/forgot-password`).
-   - Generates a secure, single-use, 15-minute expiring token (`PasswordResetToken` table) and emails the reset link to the registered address (Spring Mail, Gmail SMTP).
+   - Generates a secure, single-use, 15-minute expiring token (`PasswordResetToken` table) and emails the reset link to the registered address (Spring Mail, Gmail SMTP). The email has a **Reset my password** button, the full link as a backup, and a plain-text copy for simple mail apps. The reset page reads the token from the link and never shows it to the user.
    - Always shows the same message, so the page does not reveal which emails are registered.
    - Real-time token verification endpoint (`GET /api/auth/verify-reset-token`).
    - Reset submission (`POST /api/auth/reset-password`) validates minimum 8-character length, enforces non-reuse of existing password, updates BCrypt hash, and marks token as used (`is_used = true`).
@@ -70,14 +70,35 @@ This repository contains the integrated implementation of **Project Increment 1 
    - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024, partial: booked slots are not yet hidden in the picker).
 4. **Dashboards:** The student and landlord dashboards show real counts (properties, rooms, pending and active viewing requests) and link to the new pages.
 
-Not included in Increment 3 (planned for later): room photo upload and ordering with Cloudinary (FR-009, FR-012), and Google Maps geocoding, map and distance features (FR-015 to FR-017).
+Not included in Increment 3: room photos and maps. Both were added later (see Project Hardening and Maps below).
 
 ### Project Hardening
 1. **Error responses:** Every API error returns the same JSON shape (`success`, `message`) with the right status code: 400 for bad input, 401 for a missing or expired login, 403 for the wrong role, 404 for a missing record or another user's record, 409 for duplicates and conflicts, 503 when an outside service is down, and 500 with a general message (no stack traces).
 2. **Pagination:** Room search and the admin user list return one page at a time (`page`, `size`, `totalElements`, `totalPages`). The pages show Previous and Next buttons.
 3. **Data safety:** A room or property with pending or confirmed viewings cannot be deleted (409). Save, confirm, decline, cancel and upload buttons are disabled while a request is running, so a double click does not send it twice.
-4. **Room photos (Cloudinary, FR-009, one photo per room):** Landlords upload a JPG, PNG or WEBP photo up to 5 MB from My Listings. The photo is shown on the room card in search.
+4. **Room photo gallery (Cloudinary, FR-009, FR-012):** Landlords upload up to 6 JPG, PNG or WEBP photos per room (5 MB each) from My Listings. The first photo is the cover shown on the room card. Landlords can make any photo the cover or delete it. Students click the card photo to open a gallery with arrows, thumbnails and keyboard support.
 5. **Outside services:** Gmail SMTP and Cloudinary both use connect and read timeouts. If either one is down or not set up, the app does not crash. The user sees a clear message and the backend logs the cause.
+
+### Maps and Distance to CIT-U (FR-015 to FR-017)
+1. **Map pin (Landlord):** In the property form, the landlord clicks the map to drop a pin on the boarding house. The latitude and longitude are saved on the property. Both must be set together, or neither.
+2. **Distance (Student):** Each room card shows how far the property is from CIT-U, for example `1.6 km from CIT-U`. The backend works this out as a straight-line distance with the Haversine formula, so no paid API is needed.
+3. **Map views (Student):** Show Map on the search page puts every place that matches the search on one map (up to 50 rooms), next to the CIT-U marker. The booking form shows the room's location too.
+4. **Sort:** Students can sort results by Nearest to CIT-U. Rooms without a pin come last.
+5. **Map tiles:** The map uses Leaflet with free OpenStreetMap tiles, so there is no API key. If the tiles cannot load (no internet), the rest of the page still works.
+
+### Property Verification (FR-029, FR-030)
+1. **Pending by default:** Every new property starts as `PENDING`. Students only see and book rooms in `APPROVED` (Verified) places. Booking a room in an unverified place is refused by the backend too.
+2. **Permit upload (Landlord):** On My Listings, the landlord uploads a photo of the business permit or barangay clearance for each place. It is stored on Cloudinary.
+3. **Review queue (Admin):** The admin dashboard lists places by status. The admin views the permit, then chooses **Approve**, **Request Resubmission** or **Reject**. A reason is required to reject or request resubmission, and a place cannot be approved without a permit document.
+4. **Resubmission:** When a rejected or returned place is edited, or a new permit is uploaded, it goes back to `PENDING` for another review.
+5. **Badge:** Approved places show a green **Verified** badge on the student's room cards.
+6. **Verified landlord:** When the admin approves a landlord's first place, the landlord's account is marked as verified.
+7. **Fresh install:** The database starts with the demo accounts only. Log in as the landlord, add a place with rooms and a permit, then approve it as the admin before students can see it.
+
+### Phone Use
+1. **Phone layout:** Every page fits a phone screen (tested at 375 px wide). Forms switch to one column and buttons wrap instead of running off the screen.
+2. **Install as an app (PWA):** The site has an app name, icons and a manifest. On iPhone, open it in Safari and tap Share, then Add to Home Screen. On Android, open it in Chrome and tap the menu, then Add to Home screen. It opens full screen with the DormFinder icon.
+3. **Sharing a test link:** Phones need to reach the laptop running the app. A free Cloudflare quick tunnel works for this: run `cloudflared tunnel --url http://localhost:5173`, then start the backend with `FRONTEND_URL` set to the tunnel address so password reset emails link to it. The Vite settings already accept `trycloudflare.com` addresses.
 
 ---
 
@@ -92,6 +113,7 @@ Not included in Increment 3 (planned for later): room photo upload and ordering 
 | **Security** | Spring Security + JJWT | 6.x / 0.11.5 | BCrypt hashing, JWT issuance and token verification |
 | **Persistence** | Spring Data JPA / Hibernate | 3.2.4 | Object-Relational Mapping (ORM) |
 | **Database** | MariaDB / MySQL Server | 10.4 / 8.0 | Relational database (`localhost:3306`) |
+| **Maps** | Leaflet + React Leaflet + OpenStreetMap tiles | 1.9 / 4.2 | Property map pins and the CIT-U marker |
 
 ---
 
@@ -196,7 +218,7 @@ cd backend
 # Linux / macOS:
 ./mvnw test
 ```
-Expected result: `Tests run: 50, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
+Expected result: `Tests run: 70, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
 
 What the tests cover:
 
@@ -205,7 +227,7 @@ What the tests cover:
 | `controller/ApiErrorHandlingTest` | Real security rules and error handler: valid requests (200, 201), bad input (400), no login (401), wrong role (403), another landlord's room (404), delete blocked by viewings (409), Gmail or Cloudinary down (503), pagination |
 | `service/ExternalServiceTest` | Cloudinary with missing keys or no connection, Gmail failure, and Gmail not set up |
 | `service/AuthServiceTest`, `UserServiceTest`, `PasswordResetServiceTest` | Register, profile, change password, forgot and reset password rules |
-| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, booking and appointment status rules |
+| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, map pin and distance to CIT-U, nearest sort, room photo gallery, property verification, booking and appointment status rules |
 | `security/JwtUtilTest` | Creating and checking login tokens |
 
 To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`
@@ -234,16 +256,21 @@ To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`
 - `GET /api/admin/dashboard` - Retrieve system health and user counts (*Requires `ROLE_ADMIN`*)
 - `GET /api/admin/users` - List registered users one page at a time. Optional `keyword`, `page` (from 0) and `size` (1 to 50, default 10) (*Requires `ROLE_ADMIN`*)
 - `PATCH /api/admin/users/{id}/toggle-status` - Activate or deactivate an account (*Requires `ROLE_ADMIN`*)
+- `GET /api/admin/properties?status=PENDING` - Verification queue. `status` is `PENDING`, `APPROVED`, `REJECTED` or `NEEDS_RESUBMISSION` (*Requires `ROLE_ADMIN`*)
+- `PATCH /api/admin/properties/{id}/verification` - Save a decision. Body: `status` and `note` (note required to reject or request resubmission) (*Requires `ROLE_ADMIN`*)
 
 ### Listing Endpoints (*Requires `ROLE_LANDLORD`*)
 - `GET /api/landlord/properties` - List my properties with their rooms
 - `POST /api/landlord/properties` - Create a property
 - `PUT /api/landlord/properties/{id}` - Update a property
+- `POST /api/landlord/properties/{id}/permit` - Upload the permit document for review (form field `file`, JPG, PNG or WEBP, up to 5 MB)
 - `DELETE /api/landlord/properties/{id}` - Delete a property and its rooms (blocked with 409 while a room has pending or confirmed viewings)
 - `POST /api/landlord/properties/{id}/rooms` - Add a room to a property
 - `PUT /api/landlord/rooms/{id}` - Update a room
 - `PATCH /api/landlord/rooms/{id}/status` - Change a room's availability status
-- `POST /api/landlord/rooms/{id}/photo` - Upload a room photo to Cloudinary (form field `file`, JPG, PNG or WEBP, up to 5 MB)
+- `POST /api/landlord/rooms/{id}/photo` - Add a room photo to Cloudinary (form field `file`, JPG, PNG or WEBP, up to 5 MB, 6 per room)
+- `PATCH /api/landlord/rooms/{roomId}/photos/{photoId}/cover` - Make a photo the cover
+- `DELETE /api/landlord/rooms/{roomId}/photos/{photoId}` - Delete a room photo
 - `DELETE /api/landlord/rooms/{id}` - Delete a room (blocked with 409 while it has pending or confirmed viewings)
 
 ### Search and Appointment Endpoints

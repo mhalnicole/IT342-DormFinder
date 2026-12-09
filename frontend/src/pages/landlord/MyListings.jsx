@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus } from 'lucide-react';
+import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus, MapPin, FileCheck, Eye, Star, X } from 'lucide-react';
 import { api } from '../../services/api';
 import PageHero from '../../components/PageHero';
+import PropertyMap from '../../components/PropertyMap';
+import PhotoViewer from '../../components/PhotoViewer';
 import {
   ROOM_TYPES, GENDERS, ROOM_STATUSES, CLASSIFICATIONS,
   roomTypeLabel, genderLabel, roomStatusLabel, statusPillClass, formatPeso, amenityList,
+  verificationLabel, verificationPillClass, roomPhotoUrls, countLabel,
   pageStyle, labelStyle, errorStyle, successStyle, smallButtonStyle, dangerButtonStyle,
 } from '../../utils/labels';
 
@@ -16,6 +19,8 @@ const emptyProperty = {
   genderRestriction: 'COED',
   curfewPolicy: '',
   houseRules: '',
+  latitude: null,
+  longitude: null,
 };
 
 const emptyRoom = {
@@ -37,6 +42,7 @@ export default function MyListings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [viewedPhoto, setViewedPhoto] = useState(null);
 
   const [showPropertyForm, setShowPropertyForm] = useState(false);
   const [propertyForm, setPropertyForm] = useState(emptyProperty);
@@ -47,6 +53,15 @@ export default function MyListings() {
   const [editingRoomId, setEditingRoomId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploadingRoomId, setUploadingRoomId] = useState(null);
+  const [uploadingPermitId, setUploadingPermitId] = useState(null);
+
+  function openPhoto(property, room, startIndex) {
+    setViewedPhoto({ photos: roomPhotoUrls(room), startIndex: startIndex, title: property.name + ' | ' + room.roomName });
+  }
+
+  function closePhoto() {
+    setViewedPhoto(null);
+  }
 
   useEffect(() => {
     loadProperties();
@@ -88,6 +103,8 @@ export default function MyListings() {
       genderRestriction: property.genderRestriction,
       curfewPolicy: property.curfewPolicy || '',
       houseRules: property.houseRules || '',
+      latitude: property.latitude,
+      longitude: property.longitude,
     });
     setEditingPropertyId(property.id);
     setShowPropertyForm(true);
@@ -96,6 +113,45 @@ export default function MyListings() {
   function cancelPropertyForm() {
     setShowPropertyForm(false);
     setEditingPropertyId(null);
+  }
+
+  function handleMapPick(latitude, longitude) {
+    const roundedLatitude = Math.round(latitude * 1000000) / 1000000;
+    const roundedLongitude = Math.round(longitude * 1000000) / 1000000;
+    setPropertyForm({ ...propertyForm, latitude: roundedLatitude, longitude: roundedLongitude });
+  }
+
+  function clearMapPin() {
+    setPropertyForm({ ...propertyForm, latitude: null, longitude: null });
+  }
+
+  function hasPin(item) {
+    return item.latitude !== null && item.latitude !== undefined && item.longitude !== null && item.longitude !== undefined;
+  }
+
+  function formPinPoints() {
+    if (!hasPin(propertyForm)) {
+      return [];
+    }
+    let label = 'Your property';
+    if (propertyForm.name) {
+      label = propertyForm.name;
+    }
+    return [{ id: 'pin', latitude: propertyForm.latitude, longitude: propertyForm.longitude, label: label }];
+  }
+
+  function formPinText() {
+    if (!hasPin(propertyForm)) {
+      return 'Click the map to drop a pin on your property. The gold dot is CIT-U.';
+    }
+    return 'Pin set at ' + propertyForm.latitude + ', ' + propertyForm.longitude + '. Click again to move it.';
+  }
+
+  function propertyPinText(property) {
+    if (hasPin(property)) {
+      return 'Pinned on the map';
+    }
+    return 'No map pin yet. Click Edit to add one.';
   }
 
   function handlePropertyChange(e) {
@@ -243,14 +299,96 @@ export default function MyListings() {
     }
   }
 
+  async function handlePermitChange(property, e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) {
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showError('The file is too large. Please upload an image up to 5 MB.');
+      return;
+    }
+    if (uploadingPermitId !== null) {
+      return;
+    }
+    setUploadingPermitId(property.id);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await api.upload('/landlord/properties/' + property.id + '/permit', formData);
+      showMessage(res.message);
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      setUploadingPermitId(null);
+    }
+  }
+
+  function permitButtonLabel(property) {
+    if (uploadingPermitId === property.id) {
+      return 'Uploading...';
+    }
+    if (property.permitPhotoUrl) {
+      return 'Replace Permit';
+    }
+    return 'Upload Permit';
+  }
+
+  function verificationMessage(property) {
+    const status = property.verificationStatus;
+    if (status === 'APPROVED') {
+      return 'Students can see and book this place.';
+    }
+    if (status === 'REJECTED') {
+      return 'Rejected by the admin: ' + property.verificationNote + ' Edit the details or upload a new permit to send it back for review.';
+    }
+    if (status === 'NEEDS_RESUBMISSION') {
+      return 'The admin asked for changes: ' + property.verificationNote;
+    }
+    if (property.permitPhotoUrl) {
+      return 'Waiting for the admin to review. Students will see this place once it is verified.';
+    }
+    return 'Upload your business permit or barangay clearance so the admin can verify this place.';
+  }
+
+  function openPermit(property) {
+    setViewedPhoto({ photos: [property.permitPhotoUrl], startIndex: 0, title: property.name + ' | Permit document' });
+  }
+
   function photoButtonLabel(room) {
     if (uploadingRoomId === room.id) {
       return 'Uploading...';
     }
-    if (room.photoUrl) {
-      return 'Change Photo';
+    if (room.photos.length >= 6) {
+      return '6 of 6 photos';
     }
     return 'Add Photo';
+  }
+
+  async function handleSetCover(room, photo) {
+    try {
+      await api.patch('/landlord/rooms/' + room.id + '/photos/' + photo.id + '/cover');
+      showMessage('Cover photo updated for ' + room.roomName + '.');
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function handleDeletePhoto(room, photo) {
+    const ok = window.confirm('Delete this photo of ' + room.roomName + '?');
+    if (!ok) {
+      return;
+    }
+    try {
+      await api.delete('/landlord/rooms/' + room.id + '/photos/' + photo.id);
+      showMessage('Photo deleted.');
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
   }
 
   async function handleDeleteRoom(room) {
@@ -287,7 +425,7 @@ export default function MyListings() {
       }
     }
   }
-  const summaryText = properties.length + ' property(ies), ' + roomCount + ' room(s), ' + availableCount + ' available';
+  const summaryText = countLabel(properties.length, 'property', 'properties') + ', ' + countLabel(roomCount, 'room', 'rooms') + ', ' + availableCount + ' available';
 
   if (loading) {
     return <div style={pageStyle}><p style={{ color: 'var(--text-muted)' }}>Loading your listings...</p></div>;
@@ -341,6 +479,14 @@ export default function MyListings() {
               <label style={labelStyle}>House Rules</label>
               <textarea className="text-input" name="houseRules" rows={3} value={propertyForm.houseRules} onChange={handlePropertyChange} />
             </div>
+            <div style={{ marginTop: 14 }}>
+              <label style={labelStyle}>Location on Map</label>
+              <PropertyMap points={formPinPoints()} onPick={handleMapPick} height={280} />
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{formPinText()}</span>
+                {hasPin(propertyForm) && <button type="button" style={smallButtonStyle} onClick={clearMapPin}>Remove Pin</button>}
+              </div>
+            </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
               <button type="submit" disabled={saving} className="btn-primary" style={{ padding: '10px 18px', fontSize: 13 }}>{saveLabel('Save Property')}</button>
               <button type="button" style={smallButtonStyle} onClick={cancelPropertyForm}>Cancel</button>
@@ -365,12 +511,29 @@ export default function MyListings() {
                   {genderLabel(property.genderRestriction)} | Curfew: {property.curfewPolicy || 'None'}
                 </p>
                 {property.houseRules && <p style={{ fontSize: 12.5, color: 'var(--text-faint)', marginTop: 4 }}>Rules: {property.houseRules}</p>}
+                <p style={{ fontSize: 12.5, color: 'var(--text-faint)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={12} /> {propertyPinText(property)}</p>
               </div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <button style={smallButtonStyle} onClick={() => startAddRoom(property.id)}><Plus size={12} /> Add Room</button>
                 <button style={smallButtonStyle} onClick={() => startEditProperty(property)}><Pencil size={12} /> Edit</button>
                 <button style={dangerButtonStyle} onClick={() => handleDeleteProperty(property)}><Trash2 size={12} /> Delete</button>
               </div>
+            </div>
+
+            <div className="verify-box">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                <span className={verificationPillClass(property.verificationStatus)}>{verificationLabel(property.verificationStatus)}</span>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {property.permitPhotoUrl && (
+                    <button type="button" style={smallButtonStyle} onClick={() => openPermit(property)}><Eye size={12} /> View Permit</button>
+                  )}
+                  <label style={{ ...smallButtonStyle, cursor: 'pointer' }}>
+                    <FileCheck size={12} /> {permitButtonLabel(property)}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => handlePermitChange(property, e)} style={{ display: 'none' }} />
+                  </label>
+                </div>
+              </div>
+              <p style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 8, lineHeight: 1.5 }}>{verificationMessage(property)}</p>
             </div>
 
             {roomPropertyId === property.id && (
@@ -426,9 +589,6 @@ export default function MyListings() {
               {property.rooms.map(room => (
                 <div key={room.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '12px 14px', borderRadius: 10, background: 'var(--page)', border: '1px solid var(--surface-soft)', marginBottom: 8 }}>
                   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                    {room.photoUrl && (
-                      <img src={room.photoUrl} alt={room.roomName} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
-                    )}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <BedDouble size={15} style={{ color: 'var(--maroon)' }} />
@@ -441,23 +601,42 @@ export default function MyListings() {
                     <p style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 2 }}>{amenityList(room).join(', ') || 'No amenities listed'}</p>
                   </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <label style={{ ...smallButtonStyle, cursor: 'pointer' }}>
                       <ImagePlus size={12} /> {photoButtonLabel(room)}
-                      <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} disabled={uploadingRoomId !== null} onChange={e => handlePhotoChange(room, e)} />
+                      <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} disabled={uploadingRoomId !== null || room.photos.length >= 6} onChange={e => handlePhotoChange(room, e)} />
                     </label>
-                    <select className="text-input" style={{ width: 170, padding: '6px 10px', fontSize: 12 }} value={room.status} onChange={e => handleStatusChange(room, e.target.value)}>
+                    <select className="text-input" style={{ width: 150, padding: '6px 10px', fontSize: 12 }} value={room.status} onChange={e => handleStatusChange(room, e.target.value)}>
                       {ROOM_STATUSES.map(s => <option key={s} value={s}>{roomStatusLabel(s)}</option>)}
                     </select>
                     <button style={smallButtonStyle} onClick={() => startEditRoom(property.id, room)} aria-label="Edit room"><Pencil size={12} /></button>
                     <button style={dangerButtonStyle} onClick={() => handleDeleteRoom(room)} aria-label="Delete room"><Trash2 size={12} /></button>
                   </div>
+                  {room.photos.length > 0 && (
+                    <div className="photo-strip">
+                      {room.photos.map((photo, position) => (
+                        <div key={photo.id} className="strip-photo">
+                          <button type="button" className="photo-button" onClick={() => openPhoto(property, room, position)} aria-label={'View photo ' + (position + 1) + ' of ' + room.roomName}>
+                            <img src={photo.url} alt={room.roomName + ' photo ' + (position + 1)} />
+                          </button>
+                          {position === 0 && <span className="strip-cover">Cover</span>}
+                          <div className="strip-actions">
+                            {position > 0 && (
+                              <button type="button" onClick={() => handleSetCover(room, photo)} aria-label="Make this the cover photo" title="Make cover"><Star size={12} /></button>
+                            )}
+                            <button type="button" onClick={() => handleDeletePhoto(room, photo)} aria-label="Delete this photo" title="Delete photo"><X size={12} /></button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           </div>
         ))}
       </div>
+      <PhotoViewer gallery={viewedPhoto} onClose={closePhoto} />
     </>
   );
 }

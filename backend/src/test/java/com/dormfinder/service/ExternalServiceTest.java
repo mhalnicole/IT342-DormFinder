@@ -3,18 +3,21 @@ package com.dormfinder.service;
 import com.dormfinder.exception.ExternalServiceException;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.MailSendException;
-import org.springframework.mail.SimpleMailMessage;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class ExternalServiceTest {
 
@@ -56,7 +59,8 @@ class ExternalServiceTest {
     @Test
     void gmailFailureGivesClearError() {
         JavaMailSender mailSender = mock(JavaMailSender.class);
-        doThrow(new MailSendException("Connection timed out")).when(mailSender).send(any(SimpleMailMessage.class));
+        when(mailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+        doThrow(new MailSendException("Connection timed out")).when(mailSender).send(any(MimeMessage.class));
         EmailService service = new EmailService();
         ReflectionTestUtils.setField(service, "mailSender", mailSender);
         ReflectionTestUtils.setField(service, "fromAddress", "dormfinder@gmail.com");
@@ -68,6 +72,26 @@ class ExternalServiceTest {
     }
 
     @Test
+    void resetEmailHasClickableButton() throws Exception {
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        MimeMessage message = new MimeMessage((Session) null);
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        EmailService service = new EmailService();
+        ReflectionTestUtils.setField(service, "mailSender", mailSender);
+        ReflectionTestUtils.setField(service, "fromAddress", "dormfinder@gmail.com");
+
+        service.sendPasswordResetEmail("student@cit.edu", "http://localhost:5173/reset-password?token=abc", 15);
+
+        verify(mailSender).send(message);
+        message.saveChanges();
+        java.io.ByteArrayOutputStream raw = new java.io.ByteArrayOutputStream();
+        message.writeTo(raw);
+        String content = raw.toString("UTF-8");
+        assertTrue(content.contains("text/html"));
+        assertTrue(content.contains("Reset my password"));
+    }
+
+    @Test
     void gmailNotSetUpSkipsSending() {
         JavaMailSender mailSender = mock(JavaMailSender.class);
         EmailService service = new EmailService();
@@ -76,6 +100,6 @@ class ExternalServiceTest {
 
         service.sendPasswordResetEmail("student@cit.edu", "http://localhost:5173/reset-password?token=abc", 15);
 
-        verify(mailSender, never()).send(any(SimpleMailMessage.class));
+        verify(mailSender, never()).send(any(MimeMessage.class));
     }
 }

@@ -174,7 +174,6 @@ export default function StudentDashboard() {
     { key: 'overview', icon: <Compass size={15}/>, label: 'Overview' },
     { key: 'profile',  icon: <User    size={15}/>, label: 'Profile & Security' },
   ];
-  const nearby = ['Sambag 1', 'Sambag 2', 'Punta Princesa', 'Basak San Nicolas'];
 
   function goToSearch(keyword) {
     navigate('/student/search', { state: { keyword: keyword.trim() } });
@@ -236,24 +235,12 @@ export default function StudentDashboard() {
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Barangay, street or boarding house name"
+            placeholder="e.g. Sambag, Tisa"
             aria-label="Search rooms"
             style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14.5, padding: '8px 4px', background: 'transparent', color: 'var(--ink)', fontFamily: 'inherit' }}
           />
           <button type="submit" className="btn-gold" style={{ padding: '10px 22px', fontSize: 14 }}>Search</button>
         </form>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, justifyContent: 'center' }}>
-          {nearby.map(n => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => goToSearch(n)}
-              style={{ padding: '5px 14px', borderRadius: 999, background: 'var(--maroon-dark)', border: '1px solid rgba(245, 217, 140, 0.35)', color: 'var(--gold-light)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
       </PageHero>
 
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '28px 24px 48px' }}>
@@ -297,8 +284,7 @@ export default function StudentDashboard() {
 
             <div className="card" style={{ padding: '24px 26px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
               <div>
-                <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)', marginBottom: 4 }}>Room viewing appointments</h2>
-                <p style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>See the status of your requests or cancel one you no longer need.</p>
+                <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Room viewing appointments</h2>
               </div>
               <Link to="/student/appointments" className="btn-primary" style={{ padding: '10px 20px', fontSize: 13.5, textDecoration: 'none', display: 'inline-block' }}>
                 View My Viewings
@@ -308,7 +294,7 @@ export default function StudentDashboard() {
         )}
 
         {activeTab === 'profile' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: 24 }}>
             <div className="card" style={{ padding: '32px 30px', background: 'var(--white)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -317,7 +303,6 @@ export default function StudentDashboard() {
                   </div>
                   <div>
                     <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Student Profile</h2>
-                    <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>View and modify enrollment data</p>
                   </div>
                 </div>
 
@@ -329,7 +314,7 @@ export default function StudentDashboard() {
                     background: isEditing ? 'var(--line)' : 'var(--maroon-soft)',
                     color: isEditing ? 'var(--text-muted)' : 'var(--maroon)',
                     border: isEditing ? '1px solid var(--line-strong)' : '1px solid #e3c3c8',
-                    fontSize: 12, fontWeight: 700, cursor: 'pointer'
+                    fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap'
                   }}
                 >
                   {isEditing ? <><X size={14}/> Cancel</> : <><Edit3 size={14}/> Edit Profile</>}
@@ -445,7 +430,7 @@ export default function StudentDashboard() {
                     { l: 'Full Name',         v: `${profileForm.firstName} ${profileForm.lastName}` },
                     { l: 'Email Address',     v: user?.email },
                     { l: 'Student ID Number', v: user?.profile?.studentIdNumber || 'Not provided', mono: true, vc: 'var(--maroon)' },
-                    { l: 'Mobile Contact',    v: profileForm.phoneNumber || '+63 928 333 4444' },
+                    { l: 'Mobile Contact',    v: profileForm.phoneNumber || 'Not set' },
                     { l: 'Academic Program',  v: profileForm.course || 'BS Information Technology' },
                     { l: 'Year Level',        v: `Year ${profileForm.yearLevel || 3}` },
                     { l: 'Gender',            v: studentGenderLabel(profileForm.gender) },
@@ -467,7 +452,6 @@ export default function StudentDashboard() {
                 </div>
                 <div>
                   <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Change Password</h2>
-                  <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>Update account access password</p>
                 </div>
               </div>
 

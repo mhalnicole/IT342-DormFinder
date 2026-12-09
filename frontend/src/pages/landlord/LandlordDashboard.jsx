@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { countLabel } from '../../utils/labels';
 import PageHero from '../../components/PageHero';
 import {
   Building, PlusCircle, CheckCircle2, AlertTriangle, BedDouble, Calendar,
@@ -103,10 +104,10 @@ export default function LandlordDashboard() {
       };
       const res = await api.put('/users/profile', payload);
       if (res && res.success) {
-        setProfileSuccess('Landlord profile and credentials updated successfully!');
+        setProfileSuccess('Profile updated.');
         setIsEditing(false);
       } else {
-        throw new Error((res && res.message) || 'Failed to update credentials.');
+        throw new Error((res && res.message) || 'Could not update your profile. Please try again.');
       }
     } catch (err) {
       setProfileError(err.message || 'Error saving landlord details.');
@@ -180,7 +181,7 @@ export default function LandlordDashboard() {
     <>
       <PageHero
         title={'Welcome back, ' + (profileForm.firstName || user?.firstName)}
-        subtitle={'You have ' + pendingCount + ' viewing request(s) waiting for your reply.'}
+        subtitle={'You have ' + countLabel(pendingCount, 'viewing request', 'viewing requests') + ' waiting for your reply.'}
       >
         <div style={{ background: 'var(--maroon-dark)', border: '1px solid rgba(245, 217, 140, 0.3)', borderRadius: 14, padding: '12px 18px', textAlign: 'right' }}>
           <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, color: 'var(--gold-light)', fontWeight: 700, fontSize: 14 }}>
@@ -240,7 +241,7 @@ export default function LandlordDashboard() {
                     Property &amp; Room Inventory
                   </h2>
                   <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    You have {propertyCount} property(ies) with {roomCount} room listing(s).
+                    You have {countLabel(propertyCount, 'property', 'properties')} with {countLabel(roomCount, 'room', 'rooms')}.
                   </p>
                 </div>
                 <Link to="/landlord/listings" className="btn-gold" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', fontSize: 13.5, textDecoration: 'none' }}>
@@ -256,7 +257,7 @@ export default function LandlordDashboard() {
                     Student Viewing Requests
                   </h3>
                   <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    {pendingCount} request(s) waiting for you to confirm or decline.
+                    {countLabel(pendingCount, 'request', 'requests')} waiting for you to confirm or decline.
                   </p>
                 </div>
                 <Link to="/landlord/appointments" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', fontSize: 13.5, textDecoration: 'none' }}>
@@ -268,7 +269,7 @@ export default function LandlordDashboard() {
         )}
 
         {activeTab === 'profile' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: 24 }}>
             <div className="card" style={{ padding: '32px 30px', background: 'var(--white)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -276,8 +277,7 @@ export default function LandlordDashboard() {
                     <User size={22} />
                   </div>
                   <div>
-                    <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Landlord Credentials</h2>
-                    <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>Office location and permit details</p>
+                    <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Landlord Profile</h2>
                   </div>
                 </div>
 
@@ -371,7 +371,7 @@ export default function LandlordDashboard() {
                     style={{ width: '100%', padding: '10px 16px', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                   >
                     <Save size={15} />
-                    <span>{savingProfile ? 'Saving...' : 'Save Credential Updates'}</span>
+                    <span>{savingProfile ? 'Saving...' : 'Save Changes'}</span>
                   </button>
                 </form>
               ) : (
@@ -380,8 +380,8 @@ export default function LandlordDashboard() {
                     { l: 'Landlord Name',        v: `${profileForm.firstName} ${profileForm.lastName}` },
                     { l: 'Email Address',        v: user?.email },
                     { l: 'Business Permit No.', v: profileForm.businessPermitNo || 'No permit number yet', mono: true, vc: 'var(--gold-dark)' },
-                    { l: 'Mobile Contact',       v: profileForm.phoneNumber || '+63 939 777 8888' },
-                    { l: 'Office Address',       v: profileForm.officeAddress || '142 N. Bacalso Ave, Sambag 1, Cebu City' },
+                    { l: 'Mobile Contact',       v: profileForm.phoneNumber || 'Not set' },
+                    { l: 'Office Address',       v: profileForm.officeAddress || 'Not set' },
                   ].map((r, i, arr) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < arr.length - 1 ? '1px solid var(--surface-soft)' : 'none' }}>
                       <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)' }}>{r.l}</span>
@@ -399,7 +399,6 @@ export default function LandlordDashboard() {
                 </div>
                 <div>
                   <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Change Password</h2>
-                  <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>Update account access password</p>
                 </div>
               </div>
 

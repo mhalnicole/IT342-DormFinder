@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { Mail, ArrowRight, AlertCircle, CheckCircle2, KeyRound, ArrowLeft, GraduationCap, Building, Shield } from 'lucide-react';
+import { Mail, ArrowRight, AlertCircle, CheckCircle2, KeyRound, ArrowLeft } from 'lucide-react';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -34,14 +34,8 @@ export default function ForgotPassword() {
     }
   };
 
-  const demos = [
-    { label: 'Student', icon: <GraduationCap size={13} />, email: 'student@cit.edu' },
-    { label: 'Landlord', icon: <Building size={13} />, email: 'landlord@dormfinder.com' },
-    { label: 'Admin', icon: <Shield size={13} />, email: 'admin@dormfinder.com' },
-  ];
-
   return (
-    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
+    <div className="auth-page" style={{ minHeight: 'calc(100vh - 63px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
       <div style={{ width: '100%', maxWidth: 440 }}>
         <div style={{ marginBottom: 24 }}>
           <Link
@@ -107,7 +101,7 @@ export default function ForgotPassword() {
                     required
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="e.g., student@cit.edu"
+                    placeholder="Enter email"
                     className="text-input text-input-icon"
                   />
                 </div>
@@ -128,33 +122,17 @@ export default function ForgotPassword() {
               </button>
             </form>
 
-            <div style={{ margin: '24px 0 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
-              <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)' }}>Quick Test Accounts</span>
-              <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-              {demos.map(d => (
-                <button
-                  key={d.label}
-                  type="button"
-                  onClick={() => { setEmail(d.email); setError(''); }}
-                  style={{
-                    padding: '8px 6px', borderRadius: 8, background: 'var(--surface-soft)', border: '1px solid var(--line)',
-                    color: 'var(--text-muted)', fontSize: 11.5, fontWeight: 700, cursor: 'pointer', display: 'flex', flexDirection: 'column',
-                    alignItems: 'center', gap: 4, transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--maroon)'; e.currentTarget.style.color = 'var(--ink)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--line)'; e.currentTarget.style.color = 'var(--text-muted)'; }}
-                >
-                  {d.icon}
-                  <span>{d.label}</span>
-                </button>
-              ))}
-            </div>
           </div>
         )}
+
+        <div className="email-tips">
+          <p className="email-tips-title">Didn't get the email?</p>
+          <ul>
+            <li>Check your Spam or Junk folder.</li>
+            <li>Use the same email you registered with.</li>
+            <li>The link works for 15 minutes and only once.</li>
+          </ul>
+        </div>
       </div>
     </div>
   );

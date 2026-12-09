@@ -1,6 +1,7 @@
 package com.dormfinder.service;
 
 import com.dormfinder.exception.ConflictException;
+import com.dormfinder.dto.LoginRequest;
 import com.dormfinder.dto.RegisterRequest;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.User;
@@ -10,7 +11,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -22,6 +27,9 @@ class AuthServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private AuthenticationManager authenticationManager;
 
     @InjectMocks
     private AuthService authService;
@@ -46,5 +54,17 @@ class AuthServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> authService.register(request));
         verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void loginShowsClearMessageForDeactivatedAccount() {
+        LoginRequest request = new LoginRequest();
+        request.setEmail("student@cit.edu");
+        request.setPassword("Student@123");
+        DisabledException cause = new DisabledException("User account is deactivated.");
+        when(authenticationManager.authenticate(any())).thenThrow(new InternalAuthenticationServiceException("wrapped", cause));
+
+        DisabledException error = assertThrows(DisabledException.class, () -> authService.login(request));
+        assertEquals("Your account has been deactivated. Please contact the administrator.", error.getMessage());
     }
 }

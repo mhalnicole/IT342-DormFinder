@@ -68,10 +68,28 @@ public class ListingController {
         return ResponseEntity.ok(ApiResponse.success("Room status updated successfully.", room));
     }
 
+    @PostMapping("/properties/{id}/permit")
+    public ResponseEntity<ApiResponse<PropertyDTO>> uploadPermitPhoto(Authentication authentication, @PathVariable Long id, @RequestParam("file") MultipartFile file) {
+        PropertyDTO property = listingService.uploadPermitPhoto(authentication.getName(), id, file);
+        return ResponseEntity.ok(ApiResponse.success("Permit document uploaded. The admin will review it.", property));
+    }
+
     @PostMapping("/rooms/{id}/photo")
     public ResponseEntity<ApiResponse<RoomDTO>> uploadRoomPhoto(Authentication authentication, @PathVariable Long id, @RequestParam("file") MultipartFile file) {
         RoomDTO room = listingService.uploadRoomPhoto(authentication.getName(), id, file);
         return ResponseEntity.ok(ApiResponse.success("Room photo uploaded.", room));
+    }
+
+    @DeleteMapping("/rooms/{roomId}/photos/{photoId}")
+    public ResponseEntity<ApiResponse<RoomDTO>> deleteRoomPhoto(Authentication authentication, @PathVariable Long roomId, @PathVariable Long photoId) {
+        RoomDTO room = listingService.deleteRoomPhoto(authentication.getName(), roomId, photoId);
+        return ResponseEntity.ok(ApiResponse.success("Photo deleted.", room));
+    }
+
+    @PatchMapping("/rooms/{roomId}/photos/{photoId}/cover")
+    public ResponseEntity<ApiResponse<RoomDTO>> setCoverPhoto(Authentication authentication, @PathVariable Long roomId, @PathVariable Long photoId) {
+        RoomDTO room = listingService.setCoverPhoto(authentication.getName(), roomId, photoId);
+        return ResponseEntity.ok(ApiResponse.success("Cover photo updated.", room));
     }
 
     @DeleteMapping("/rooms/{id}")
