@@ -267,7 +267,7 @@ export default function SearchRooms() {
               name="keyword"
               value={filters.keyword}
               onChange={handleFilterChange}
-              placeholder="Barangay or name"
+              placeholder="e.g. Sambag, Tisa"
               aria-label="Search rooms"
               style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14.5, padding: '8px 4px', background: 'transparent', color: 'var(--ink)', fontFamily: 'inherit' }}
             />
