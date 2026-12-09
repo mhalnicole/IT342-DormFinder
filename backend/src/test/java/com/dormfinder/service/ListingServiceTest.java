@@ -2,6 +2,8 @@ package com.dormfinder.service;
 
 import com.dormfinder.exception.ResourceNotFoundException;
 import org.springframework.security.access.AccessDeniedException;
+import com.dormfinder.dto.PropertyDTO;
+import com.dormfinder.dto.PropertyRequest;
 import com.dormfinder.dto.RoomDTO;
 import com.dormfinder.dto.RoomRequest;
 import com.dormfinder.entity.GenderRestriction;
@@ -166,5 +168,86 @@ class ListingServiceTest {
 
         assertEquals("Room B", result.get(0).getRoomName());
         assertEquals("Room A", result.get(1).getRoomName());
+    }
+
+    private PropertyRequest propertyRequest(Double latitude, Double longitude) {
+        PropertyRequest request = new PropertyRequest();
+        request.setName("Sambag Green Boarding House");
+        request.setClassification("Boarding House");
+        request.setAddress("45 V. Rama Avenue");
+        request.setBarangay("Sambag 2");
+        request.setGenderRestriction(GenderRestriction.FEMALE);
+        request.setLatitude(latitude);
+        request.setLongitude(longitude);
+        return request;
+    }
+
+    @Test
+    void distanceIsZeroAtCampus() {
+        double km = ListingService.distanceToCampusKm(ListingService.CAMPUS_LATITUDE, ListingService.CAMPUS_LONGITUDE);
+        assertEquals(0.0, km);
+    }
+
+    @Test
+    void distanceIsAboutOneKilometerForOneHundredthDegreeNorth() {
+        double km = ListingService.distanceToCampusKm(ListingService.CAMPUS_LATITUDE + 0.01, ListingService.CAMPUS_LONGITUDE);
+        assertEquals(1.1, km);
+    }
+
+    @Test
+    void createPropertyRejectsHalfMapPin() {
+        when(userRepository.findByEmail("landlord@dormfinder.com")).thenReturn(Optional.of(landlord));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> listingService.createProperty("landlord@dormfinder.com", propertyRequest(10.30, null)));
+        verify(propertyRepository, never()).save(any(Property.class));
+    }
+
+    @Test
+    void createPropertySavesMapPin() {
+        when(userRepository.findByEmail("landlord@dormfinder.com")).thenReturn(Optional.of(landlord));
+        when(propertyRepository.save(any(Property.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        PropertyDTO result = listingService.createProperty("landlord@dormfinder.com", propertyRequest(10.3060, 123.8905));
+
+        assertEquals(10.3060, result.getLatitude());
+        assertEquals(123.8905, result.getLongitude());
+    }
+
+    @Test
+    void searchSortsNearestToCampusFirst() {
+        Property farProperty = new Property();
+        farProperty.setId(11L);
+        farProperty.setLandlord(landlord);
+        farProperty.setName("Far House");
+        farProperty.setAddress("Far Street");
+        farProperty.setBarangay("Talamban");
+        farProperty.setGenderRestriction(GenderRestriction.COED);
+        farProperty.setLatitude(10.3500);
+        farProperty.setLongitude(123.9100);
+
+        Property noPinProperty = new Property();
+        noPinProperty.setId(12L);
+        noPinProperty.setLandlord(landlord);
+        noPinProperty.setName("No Pin House");
+        noPinProperty.setAddress("Some Street");
+        noPinProperty.setBarangay("Basak");
+        noPinProperty.setGenderRestriction(GenderRestriction.COED);
+
+        property.setLatitude(10.2990);
+        property.setLongitude(123.8830);
+
+        RoomListing nearRoom = room("Near Room", "4000", false);
+        RoomListing farRoom = room("Far Room", "3000", false);
+        farRoom.setProperty(farProperty);
+        RoomListing noPinRoom = room("No Pin Room", "2000", false);
+        noPinRoom.setProperty(noPinProperty);
+        when(roomListingRepository.findByStatus(RoomStatus.AVAILABLE)).thenReturn(List.of(noPinRoom, farRoom, nearRoom));
+
+        List<RoomDTO> result = listingService.searchRooms(null, null, null, null, null, null, null, null, null, "nearest");
+
+        assertEquals("Near Room", result.get(0).getRoomName());
+        assertEquals("Far Room", result.get(1).getRoomName());
+        assertEquals("No Pin Room", result.get(2).getRoomName());
     }
 }

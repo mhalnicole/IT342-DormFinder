@@ -33,6 +33,9 @@ import java.util.List;
 public class ListingService {
 
     private static final long MAX_PHOTO_BYTES = 5L * 1024 * 1024;
+    public static final double CAMPUS_LATITUDE = 10.2958;
+    public static final double CAMPUS_LONGITUDE = 123.8804;
+    private static final double EARTH_RADIUS_KM = 6371.0;
 
     @Autowired
     private UserRepository userRepository;
@@ -184,6 +187,8 @@ public class ListingService {
 
         if ("priceHigh".equals(sort)) {
             result.sort(Comparator.comparing(RoomDTO::getMonthlyRate).reversed());
+        } else if ("nearest".equals(sort)) {
+            result.sort(Comparator.comparing(RoomDTO::getDistanceKm, Comparator.nullsLast(Comparator.naturalOrder())));
         } else {
             result.sort(Comparator.comparing(RoomDTO::getMonthlyRate));
         }
@@ -275,6 +280,29 @@ public class ListingService {
         property.setGenderRestriction(request.getGenderRestriction());
         property.setCurfewPolicy(cleanText(request.getCurfewPolicy()));
         property.setHouseRules(cleanText(request.getHouseRules()));
+        checkMapPin(request.getLatitude(), request.getLongitude());
+        property.setLatitude(request.getLatitude());
+        property.setLongitude(request.getLongitude());
+    }
+
+    private void checkMapPin(Double latitude, Double longitude) {
+        if (latitude == null && longitude == null) {
+            return;
+        }
+        if (latitude == null || longitude == null) {
+            throw new IllegalArgumentException("Please set both latitude and longitude, or remove the map pin.");
+        }
+    }
+
+    public static double distanceToCampusKm(double latitude, double longitude) {
+        double latitudeDiff = Math.toRadians(latitude - CAMPUS_LATITUDE);
+        double longitudeDiff = Math.toRadians(longitude - CAMPUS_LONGITUDE);
+        double a = Math.sin(latitudeDiff / 2) * Math.sin(latitudeDiff / 2)
+                + Math.cos(Math.toRadians(CAMPUS_LATITUDE)) * Math.cos(Math.toRadians(latitude))
+                * Math.sin(longitudeDiff / 2) * Math.sin(longitudeDiff / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        double km = EARTH_RADIUS_KM * c;
+        return Math.round(km * 10) / 10.0;
     }
 
     private void copyRoomFields(RoomRequest request, RoomListing room) {
@@ -308,6 +336,8 @@ public class ListingService {
         dto.setGenderRestriction(property.getGenderRestriction());
         dto.setCurfewPolicy(property.getCurfewPolicy());
         dto.setHouseRules(property.getHouseRules());
+        dto.setLatitude(property.getLatitude());
+        dto.setLongitude(property.getLongitude());
 
         List<RoomDTO> rooms = new ArrayList<>();
         for (RoomListing room : property.getRooms()) {
@@ -346,6 +376,11 @@ public class ListingService {
         dto.setLandlordName(landlord.getFirstName() + " " + landlord.getLastName());
         dto.setLandlordPhone(landlord.getPhoneNumber());
         dto.setPhotoUrl(room.getPhotoUrl());
+        dto.setLatitude(property.getLatitude());
+        dto.setLongitude(property.getLongitude());
+        if (property.getLatitude() != null && property.getLongitude() != null) {
+            dto.setDistanceKm(distanceToCampusKm(property.getLatitude(), property.getLongitude()));
+        }
         return dto;
     }
 }

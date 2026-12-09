@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, MapPin, BedDouble, X } from 'lucide-react';
+import { Search, MapPin, BedDouble, X, Map as MapIcon } from 'lucide-react';
 import { api } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import PageHero from '../../components/PageHero';
+import PropertyMap from '../../components/PropertyMap';
 import {
   ROOM_TYPES, GENDERS,
   roomTypeLabel, genderLabel, formatPeso, amenityList,
@@ -56,6 +57,7 @@ export default function SearchRooms() {
   const [booking, setBooking] = useState({ preferredDate: '', timeSlot: '', notes: '' });
   const [bookingError, setBookingError] = useState('');
   const [sending, setSending] = useState(false);
+  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => {
     searchRooms(filters, 0);
@@ -176,6 +178,44 @@ export default function SearchRooms() {
     }
   }
 
+  function hasPin(room) {
+    return room.latitude !== null && room.latitude !== undefined && room.longitude !== null && room.longitude !== undefined;
+  }
+
+  function resultPoints() {
+    const points = [];
+    const seenProperties = [];
+    for (const room of rooms) {
+      if (hasPin(room) && !seenProperties.includes(room.propertyId)) {
+        seenProperties.push(room.propertyId);
+        points.push({ id: room.propertyId, latitude: room.latitude, longitude: room.longitude, label: room.propertyName });
+      }
+    }
+    return points;
+  }
+
+  function resultMapKey() {
+    return rooms.map(room => room.id).join('-');
+  }
+
+  function selectedRoomPoints() {
+    if (!selectedRoom || !hasPin(selectedRoom)) {
+      return [];
+    }
+    return [{ id: selectedRoom.propertyId, latitude: selectedRoom.latitude, longitude: selectedRoom.longitude, label: selectedRoom.propertyName }];
+  }
+
+  function toggleMap() {
+    setShowMap(!showMap);
+  }
+
+  function mapButtonLabel() {
+    if (showMap) {
+      return 'Hide Map';
+    }
+    return 'Show Map';
+  }
+
   let resultText = totalRooms + ' rooms found';
   if (totalRooms === 1) {
     resultText = '1 room found';
@@ -229,6 +269,7 @@ export default function SearchRooms() {
                 <select className="text-input" name="sort" value={filters.sort} onChange={handleFilterChange}>
                   <option value="priceLow">Price: Low to High</option>
                   <option value="priceHigh">Price: High to Low</option>
+                  <option value="nearest">Nearest to CIT-U</option>
                 </select>
               </div>
             </div>
@@ -263,6 +304,12 @@ export default function SearchRooms() {
               <button type="button" style={smallButtonStyle} onClick={closeBooking} aria-label="Close booking form"><X size={14} /></button>
             </div>
             {bookingError && <div style={errorStyle}>{bookingError}</div>}
+            {hasPin(selectedRoom) && (
+              <div style={{ marginBottom: 14 }}>
+                <PropertyMap key={selectedRoom.id} points={selectedRoomPoints()} height={220} />
+                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>{selectedRoom.address}, {selectedRoom.barangay} | {selectedRoom.distanceKm} km from CIT-U</p>
+              </div>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
               <div>
                 <label style={labelStyle}>Preferred date</label>
@@ -295,7 +342,18 @@ export default function SearchRooms() {
 
         {!loading && (
           <>
-            <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 14 }}>{resultText}</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+              <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-soft)' }}>{resultText}</p>
+              {rooms.length > 0 && (
+                <button type="button" style={smallButtonStyle} onClick={toggleMap}><MapIcon size={13} /> {mapButtonLabel()}</button>
+              )}
+            </div>
+            {showMap && rooms.length > 0 && (
+              <div style={{ marginBottom: 18 }}>
+                <PropertyMap key={resultMapKey()} points={resultPoints()} height={340} />
+                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>Maroon dots are boarding houses on this page. The gold dot is CIT-U.</p>
+              </div>
+            )}
             {rooms.length === 0 && (
               <div className="card" style={{ padding: 36, textAlign: 'center' }}>
                 <p style={{ color: 'var(--ink-soft)', fontSize: 15, fontWeight: 700, marginBottom: 4 }}>No rooms match your search</p>
@@ -313,6 +371,7 @@ export default function SearchRooms() {
                   <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
                     <h3 style={{ fontSize: 16.5, fontWeight: 800, color: 'var(--ink)' }}>{room.propertyName}</h3>
                     <p style={{ fontSize: 13, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={13} /> {room.address}, {room.barangay}</p>
+                    {hasPin(room) && <span className="badge badge-gold" style={{ alignSelf: 'flex-start' }}>{room.distanceKm} km from CIT-U</span>}
                     <p style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{room.roomName} | {roomTypeLabel(room.roomType)} | {room.vacantSlots} of {room.capacity} slots vacant</p>
                     <p style={{ fontSize: 20, fontWeight: 800, color: 'var(--maroon)', marginTop: 4 }}>{formatPeso(room.monthlyRate)} <span style={{ fontSize: 12.5, color: 'var(--text-faint)', fontWeight: 600 }}>/ month</span></p>
                     <p style={{ fontSize: 12.5, color: 'var(--text-faint)' }}>Deposit: {formatPeso(room.securityDeposit)} | Curfew: {room.curfewPolicy || 'None'}</p>

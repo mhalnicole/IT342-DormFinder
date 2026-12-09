@@ -70,7 +70,7 @@ This repository contains the integrated implementation of **Project Increment 1 
    - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024, partial: booked slots are not yet hidden in the picker).
 4. **Dashboards:** The student and landlord dashboards show real counts (properties, rooms, pending and active viewing requests) and link to the new pages.
 
-Not included in Increment 3 (planned for later): room photo upload and ordering with Cloudinary (FR-009, FR-012), and Google Maps geocoding, map and distance features (FR-015 to FR-017).
+Not included in Increment 3: room photos and maps. Both were added later (see Project Hardening and Maps below). Photo ordering (FR-012) is still planned.
 
 ### Project Hardening
 1. **Error responses:** Every API error returns the same JSON shape (`success`, `message`) with the right status code: 400 for bad input, 401 for a missing or expired login, 403 for the wrong role, 404 for a missing record or another user's record, 409 for duplicates and conflicts, 503 when an outside service is down, and 500 with a general message (no stack traces).
@@ -78,6 +78,13 @@ Not included in Increment 3 (planned for later): room photo upload and ordering 
 3. **Data safety:** A room or property with pending or confirmed viewings cannot be deleted (409). Save, confirm, decline, cancel and upload buttons are disabled while a request is running, so a double click does not send it twice.
 4. **Room photos (Cloudinary, FR-009, one photo per room):** Landlords upload a JPG, PNG or WEBP photo up to 5 MB from My Listings. The photo is shown on the room card in search.
 5. **Outside services:** Gmail SMTP and Cloudinary both use connect and read timeouts. If either one is down or not set up, the app does not crash. The user sees a clear message and the backend logs the cause.
+
+### Maps and Distance to CIT-U (FR-015 to FR-017)
+1. **Map pin (Landlord):** In the property form, the landlord clicks the map to drop a pin on the boarding house. The latitude and longitude are saved on the property. Both must be set together, or neither.
+2. **Distance (Student):** Each room card shows how far the property is from CIT-U, for example `1.6 km from CIT-U`. The backend works this out as a straight-line distance with the Haversine formula, so no paid API is needed.
+3. **Map views (Student):** Show Map on the search page puts every boarding house on the current page on one map, next to the CIT-U marker. The booking form shows the room's location too.
+4. **Sort:** Students can sort results by Nearest to CIT-U. Rooms without a pin come last.
+5. **Map tiles:** The map uses Leaflet with free OpenStreetMap tiles, so there is no API key. If the tiles cannot load (no internet), the rest of the page still works.
 
 ---
 
@@ -92,6 +99,7 @@ Not included in Increment 3 (planned for later): room photo upload and ordering 
 | **Security** | Spring Security + JJWT | 6.x / 0.11.5 | BCrypt hashing, JWT issuance and token verification |
 | **Persistence** | Spring Data JPA / Hibernate | 3.2.4 | Object-Relational Mapping (ORM) |
 | **Database** | MariaDB / MySQL Server | 10.4 / 8.0 | Relational database (`localhost:3306`) |
+| **Maps** | Leaflet + React Leaflet + OpenStreetMap tiles | 1.9 / 4.2 | Property map pins and the CIT-U marker |
 
 ---
 
@@ -196,7 +204,7 @@ cd backend
 # Linux / macOS:
 ./mvnw test
 ```
-Expected result: `Tests run: 50, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
+Expected result: `Tests run: 55, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
 
 What the tests cover:
 
@@ -205,7 +213,7 @@ What the tests cover:
 | `controller/ApiErrorHandlingTest` | Real security rules and error handler: valid requests (200, 201), bad input (400), no login (401), wrong role (403), another landlord's room (404), delete blocked by viewings (409), Gmail or Cloudinary down (503), pagination |
 | `service/ExternalServiceTest` | Cloudinary with missing keys or no connection, Gmail failure, and Gmail not set up |
 | `service/AuthServiceTest`, `UserServiceTest`, `PasswordResetServiceTest` | Register, profile, change password, forgot and reset password rules |
-| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, booking and appointment status rules |
+| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, map pin and distance to CIT-U, nearest sort, booking and appointment status rules |
 | `security/JwtUtilTest` | Creating and checking login tokens |
 
 To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`

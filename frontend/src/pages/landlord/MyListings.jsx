@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus } from 'lucide-react';
+import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus, MapPin } from 'lucide-react';
 import { api } from '../../services/api';
 import PageHero from '../../components/PageHero';
+import PropertyMap from '../../components/PropertyMap';
 import {
   ROOM_TYPES, GENDERS, ROOM_STATUSES, CLASSIFICATIONS,
   roomTypeLabel, genderLabel, roomStatusLabel, statusPillClass, formatPeso, amenityList,
@@ -16,6 +17,8 @@ const emptyProperty = {
   genderRestriction: 'COED',
   curfewPolicy: '',
   houseRules: '',
+  latitude: null,
+  longitude: null,
 };
 
 const emptyRoom = {
@@ -88,6 +91,8 @@ export default function MyListings() {
       genderRestriction: property.genderRestriction,
       curfewPolicy: property.curfewPolicy || '',
       houseRules: property.houseRules || '',
+      latitude: property.latitude,
+      longitude: property.longitude,
     });
     setEditingPropertyId(property.id);
     setShowPropertyForm(true);
@@ -96,6 +101,45 @@ export default function MyListings() {
   function cancelPropertyForm() {
     setShowPropertyForm(false);
     setEditingPropertyId(null);
+  }
+
+  function handleMapPick(latitude, longitude) {
+    const roundedLatitude = Math.round(latitude * 1000000) / 1000000;
+    const roundedLongitude = Math.round(longitude * 1000000) / 1000000;
+    setPropertyForm({ ...propertyForm, latitude: roundedLatitude, longitude: roundedLongitude });
+  }
+
+  function clearMapPin() {
+    setPropertyForm({ ...propertyForm, latitude: null, longitude: null });
+  }
+
+  function hasPin(item) {
+    return item.latitude !== null && item.latitude !== undefined && item.longitude !== null && item.longitude !== undefined;
+  }
+
+  function formPinPoints() {
+    if (!hasPin(propertyForm)) {
+      return [];
+    }
+    let label = 'Your property';
+    if (propertyForm.name) {
+      label = propertyForm.name;
+    }
+    return [{ id: 'pin', latitude: propertyForm.latitude, longitude: propertyForm.longitude, label: label }];
+  }
+
+  function formPinText() {
+    if (!hasPin(propertyForm)) {
+      return 'Click the map to drop a pin on your property. The gold dot is CIT-U.';
+    }
+    return 'Pin set at ' + propertyForm.latitude + ', ' + propertyForm.longitude + '. Click again to move it.';
+  }
+
+  function propertyPinText(property) {
+    if (hasPin(property)) {
+      return 'Pinned on the map';
+    }
+    return 'No map pin yet. Click Edit to add one.';
   }
 
   function handlePropertyChange(e) {
@@ -341,6 +385,14 @@ export default function MyListings() {
               <label style={labelStyle}>House Rules</label>
               <textarea className="text-input" name="houseRules" rows={3} value={propertyForm.houseRules} onChange={handlePropertyChange} />
             </div>
+            <div style={{ marginTop: 14 }}>
+              <label style={labelStyle}>Location on Map</label>
+              <PropertyMap points={formPinPoints()} onPick={handleMapPick} height={280} />
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{formPinText()}</span>
+                {hasPin(propertyForm) && <button type="button" style={smallButtonStyle} onClick={clearMapPin}>Remove Pin</button>}
+              </div>
+            </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
               <button type="submit" disabled={saving} className="btn-primary" style={{ padding: '10px 18px', fontSize: 13 }}>{saveLabel('Save Property')}</button>
               <button type="button" style={smallButtonStyle} onClick={cancelPropertyForm}>Cancel</button>
@@ -365,6 +417,7 @@ export default function MyListings() {
                   {genderLabel(property.genderRestriction)} | Curfew: {property.curfewPolicy || 'None'}
                 </p>
                 {property.houseRules && <p style={{ fontSize: 12.5, color: 'var(--text-faint)', marginTop: 4 }}>Rules: {property.houseRules}</p>}
+                <p style={{ fontSize: 12.5, color: 'var(--text-faint)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={12} /> {propertyPinText(property)}</p>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
                 <button style={smallButtonStyle} onClick={() => startAddRoom(property.id)}><Plus size={12} /> Add Room</button>

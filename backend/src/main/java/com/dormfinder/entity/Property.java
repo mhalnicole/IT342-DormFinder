@@ -40,6 +40,12 @@ public class Property {
     @Column(name = "house_rules", columnDefinition = "TEXT")
     private String houseRules;
 
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -74,6 +80,12 @@ public class Property {
 
     public String getHouseRules() { return houseRules; }
     public void setHouseRules(String houseRules) { this.houseRules = houseRules; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

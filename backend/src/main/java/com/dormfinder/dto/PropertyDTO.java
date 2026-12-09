@@ -21,6 +21,10 @@ public class PropertyDTO {
 
     private String houseRules;
 
+    private Double latitude;
+
+    private Double longitude;
+
     private List<RoomDTO> rooms;
 
     public PropertyDTO() {}
@@ -48,6 +52,12 @@ public class PropertyDTO {
 
     public String getHouseRules() { return houseRules; }
     public void setHouseRules(String houseRules) { this.houseRules = houseRules; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     public List<RoomDTO> getRooms() { return rooms; }
     public void setRooms(List<RoomDTO> rooms) { this.rooms = rooms; }
