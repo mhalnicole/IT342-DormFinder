@@ -44,7 +44,7 @@ export default function Register() {
   );
 
   return (
-    <div style={{ minHeight:'calc(100vh - 60px)', background:'var(--page)', display:'flex', alignItems:'center', justifyContent:'center', padding:'36px 16px' }}>
+    <div style={{ minHeight:'calc(100vh - 63px)', background:'var(--page)', display:'flex', alignItems:'center', justifyContent:'center', padding:'36px 16px' }}>
       <div style={{ width:'100%', maxWidth:580 }}>
 
         <div style={{ textAlign:'center', marginBottom:28 }}>

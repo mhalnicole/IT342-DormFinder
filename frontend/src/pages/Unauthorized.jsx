@@ -8,7 +8,7 @@ export default function Unauthorized() {
   const dash = role === 'ADMIN' ? '/admin/dashboard' : role === 'LANDLORD' ? '/landlord/dashboard' : '/student/dashboard';
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
+    <div style={{ minHeight: 'calc(100vh - 63px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
       <div className="card" style={{ textAlign: 'center', maxWidth: 440, padding: '44px 36px', background: 'var(--white)' }}>
         
         <div style={{ width: 72, height: 72, borderRadius: 20, background: 'var(--danger-soft)', border: '1px solid #f3c4bf', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>

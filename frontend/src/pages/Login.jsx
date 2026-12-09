@@ -33,7 +33,7 @@ export default function Login() {
   };
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', background: 'var(--page)' }}>
+    <div style={{ minHeight: 'calc(100vh - 63px)', display: 'flex', background: 'var(--page)' }}>
       <div className="hidden lg:flex login-side">
         <img src="/login-bg.jpg" alt="" className="login-photo" />
         <div className="login-shade"></div>
