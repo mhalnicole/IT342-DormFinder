@@ -26,7 +26,7 @@ This repository contains the integrated implementation of **Project Increment 1 
 ### Increment 1 Core Features (Preserved & Fully Operational)
 1. **User Account Creation (Registration):**
    - Dual-role registration workflow supporting **College Students** and **Boarding House Landlords**.
-   - Input field validation, duplicate account prevention, and password hashing with **BCrypt (strength 12)**.
+   - Input field validation, duplicate account prevention, and password hashing with **BCrypt (strength 12)**. Passwords need at least 8 characters, the same rule as reset and change password.
    - Atomic database persistence across relational tables (`users`, `student_profiles`, `landlord_profiles`).
 2. **User Login and Logout:**
    - Authenticates credentials via Spring Security's `AuthenticationManager`.
@@ -44,7 +44,7 @@ This repository contains the integrated implementation of **Project Increment 1 
    - **Profile Isolation:** SecurityContext-backed user resolution guarantees users can only update their own records, preventing unauthorized profile modifications.
 2. **Reset Password (Forgot Password):**
    - Accessible from the login screen (`/forgot-password`).
-   - Generates a secure, single-use, 15-minute expiring token (`PasswordResetToken` table) and emails the reset link to the registered address (Spring Mail, Gmail SMTP).
+   - Generates a secure, single-use, 15-minute expiring token (`PasswordResetToken` table) and emails the reset link to the registered address (Spring Mail, Gmail SMTP). The email has a **Reset my password** button, the full link as a backup, and a plain-text copy for simple mail apps. The reset page reads the token from the link and never shows it to the user.
    - Always shows the same message, so the page does not reveal which emails are registered.
    - Real-time token verification endpoint (`GET /api/auth/verify-reset-token`).
    - Reset submission (`POST /api/auth/reset-password`) validates minimum 8-character length, enforces non-reuse of existing password, updates BCrypt hash, and marks token as used (`is_used = true`).
