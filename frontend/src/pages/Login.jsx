@@ -53,6 +53,20 @@ export default function Login() {
       <div className="auth-page" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', background: 'var(--page)' }}>
         <div className="rise-in" style={{ width: '100%', maxWidth: 400 }}>
 
+          <div className="lg:hidden login-banner">
+            <img src="/login-bg.jpg" alt="" className="login-photo" />
+            <div className="login-shade"></div>
+            <div className="login-banner-content">
+              <h1 className="login-title">Your room near CIT-U starts here.</h1>
+              <p className="login-lead">Find a boarding house or dorm, then book a viewing with the landlord.</p>
+              <div className="login-points">
+                <div className="login-point"><Search size={15} /> Search and filter rooms</div>
+                <div className="login-point"><MapPin size={15} /> See every place on the map</div>
+                <div className="login-point"><CalendarCheck size={15} /> Book a viewing</div>
+              </div>
+            </div>
+          </div>
+
           <div style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink)', letterSpacing: '-0.02em', marginBottom: 6 }}>Sign in</h2>
           </div>

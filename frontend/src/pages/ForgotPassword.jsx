@@ -124,6 +124,15 @@ export default function ForgotPassword() {
 
           </div>
         )}
+
+        <div className="email-tips">
+          <p className="email-tips-title">Didn't get the email?</p>
+          <ul>
+            <li>Check your Spam or Junk folder.</li>
+            <li>Use the same email you registered with.</li>
+            <li>The link works for 15 minutes and only once.</li>
+          </ul>
+        </div>
       </div>
     </div>
   );

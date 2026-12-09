@@ -291,6 +291,61 @@ input[type="radio"] {
   flex-shrink: 0;
 }
 
+.login-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  margin-bottom: 28px;
+  background: var(--maroon-dark);
+  color: var(--white);
+}
+
+.login-banner-content {
+  position: relative;
+  padding: 30px 22px 22px;
+}
+
+.login-banner .login-title {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.login-banner .login-lead {
+  font-size: 14px;
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.login-banner .login-points {
+  gap: 10px;
+  padding-top: 16px;
+}
+
+.login-banner .login-point {
+  font-size: 13.5px;
+}
+
+.email-tips {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px dashed var(--line);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.email-tips-title {
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.email-tips ul {
+  list-style: disc;
+  padding-left: 18px;
+}
+
 @keyframes photo-drift {
   from { transform: scale(1.12) translate(0, 0); }
   to   { transform: scale(1.2) translate(-2%, -1.5%); }
