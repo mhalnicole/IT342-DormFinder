@@ -188,10 +188,27 @@ $env:CLOUDINARY_API_SECRET="your-api-secret"
 The keys stay on the backend only. The browser never sees them.
 
 ### Running the Tests
+The tests do not need the database, Gmail or Cloudinary. Outside services are replaced with mocks, so the tests run the same on any computer.
 ```bash
 cd backend
+# Windows:
 .\mvnw.cmd test
+# Linux / macOS:
+./mvnw test
 ```
+Expected result: `Tests run: 50, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
+
+What the tests cover:
+
+| Test file | What it checks |
+| --- | --- |
+| `controller/ApiErrorHandlingTest` | Real security rules and error handler: valid requests (200, 201), bad input (400), no login (401), wrong role (403), another landlord's room (404), delete blocked by viewings (409), Gmail or Cloudinary down (503), pagination |
+| `service/ExternalServiceTest` | Cloudinary with missing keys or no connection, Gmail failure, and Gmail not set up |
+| `service/AuthServiceTest`, `UserServiceTest`, `PasswordResetServiceTest` | Register, profile, change password, forgot and reset password rules |
+| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, booking and appointment status rules |
+| `security/JwtUtilTest` | Creating and checking login tokens |
+
+To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`
 
 ---
 
