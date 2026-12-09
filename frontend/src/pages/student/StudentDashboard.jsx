@@ -235,7 +235,7 @@ export default function StudentDashboard() {
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Barangay, street or boarding house name"
+            placeholder="Barangay or name"
             aria-label="Search rooms"
             style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14.5, padding: '8px 4px', background: 'transparent', color: 'var(--ink)', fontFamily: 'inherit' }}
           />
