@@ -561,6 +561,35 @@ input[type="radio"] {
   background: var(--maroon);
 }
 
+.link-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--page);
+  border: 1px solid var(--line);
+}
+
+.link-status-good {
+  color: #2f6b3a;
+  background: #eaf4ec;
+  border-color: #cfe5d4;
+  font-weight: 600;
+}
+
+.link-status-bad {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: #f3c4bf;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
