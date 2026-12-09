@@ -35,7 +35,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 63px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
+    <div className="auth-page" style={{ minHeight: 'calc(100vh - 63px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
       <div style={{ width: '100%', maxWidth: 440 }}>
         <div style={{ marginBottom: 24 }}>
           <Link

@@ -218,7 +218,7 @@ cd backend
 # Linux / macOS:
 ./mvnw test
 ```
-Expected result: `Tests run: 69, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
+Expected result: `Tests run: 70, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
 
 What the tests cover:
 

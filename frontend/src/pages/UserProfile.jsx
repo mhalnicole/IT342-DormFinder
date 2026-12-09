@@ -177,7 +177,7 @@ export default function UserProfile() {
                 : { background: 'transparent', color: 'var(--text-faint)', border: 'none' })
             }}
           >
-            <User size={15} /> Profile Information
+            <User size={15} /> Profile
           </button>
           <button
             type="button"
@@ -190,7 +190,7 @@ export default function UserProfile() {
                 : { background: 'transparent', color: 'var(--text-faint)', border: 'none' })
             }}
           >
-            <KeyRound size={15} /> Security &amp; Password
+            <KeyRound size={15} /> Password
           </button>
         </div>
 

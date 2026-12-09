@@ -50,7 +50,7 @@ export default function Login() {
         </div>
       </div>
 
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', background: 'var(--page)' }}>
+      <div className="auth-page" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', background: 'var(--page)' }}>
         <div className="rise-in" style={{ width: '100%', maxWidth: 400 }}>
 
           <div style={{ marginBottom: 32 }}>

@@ -44,7 +44,7 @@ export default function Register() {
   );
 
   return (
-    <div style={{ minHeight:'calc(100vh - 63px)', background:'var(--page)', display:'flex', alignItems:'center', justifyContent:'center', padding:'36px 16px' }}>
+    <div className="auth-page" style={{ minHeight:'calc(100vh - 63px)', background:'var(--page)', display:'flex', alignItems:'center', justifyContent:'center', padding:'36px 16px' }}>
       <div style={{ width:'100%', maxWidth:580 }}>
 
         <div style={{ textAlign:'center', marginBottom:28 }}>
@@ -79,7 +79,7 @@ export default function Register() {
                           : {background:'transparent',color:'var(--text-faint)',border:'none'})
               }}
             >
-              <Building size={16}/> Boarding House Landlord
+              <Building size={16}/> Landlord
             </button>
           </div>
 

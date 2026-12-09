@@ -60,7 +60,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiResponse<Void>> handleMissingParameter(MissingServletRequestParameterException ex) {
-        return buildError("The '" + ex.getParameterName() + "' value is required.", HttpStatus.BAD_REQUEST);
+        return buildError("Some information is missing. Please refresh the page and try again.", HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(MissingServletRequestPartException.class)
@@ -105,7 +105,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> handleWrongMethod(HttpRequestMethodNotSupportedException ex) {
-        return buildError("This request method is not allowed here.", HttpStatus.METHOD_NOT_ALLOWED);
+        return buildError("Something went wrong. Please refresh the page and try again.", HttpStatus.METHOD_NOT_ALLOWED);
     }
 
     @ExceptionHandler(ConflictException.class)

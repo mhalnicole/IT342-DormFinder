@@ -300,7 +300,7 @@ export default function SearchRooms() {
                   {GENDERS.map(g => <option key={g} value={g}>{genderLabel(g)}</option>)}
                 </select>
               </div>
-              <div>
+              <div className="filter-wide">
                 <label style={labelStyle}>Sort by</label>
                 <select className="text-input" name="sort" value={filters.sort} onChange={handleFilterChange}>
                   <option value="priceLow">Lowest price first</option>

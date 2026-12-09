@@ -15,10 +15,17 @@ export async function request(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(BASE_URL + endpoint, {
+      ...options,
+      headers,
+    });
+  } catch (networkError) {
+    const error = new Error('No internet connection. Please check your connection and try again.');
+    error.status = 0;
+    throw error;
+  }
 
   const data = await response.json().catch(() => null);
 

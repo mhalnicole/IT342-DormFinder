@@ -601,6 +601,16 @@ input[type="radio"] {
 }
 
 @media (max-width: 560px) {
+  .filter-wide {
+    grid-column: 1 / -1;
+  }
+
+  .auth-page {
+    align-items: flex-start !important;
+    padding-top: 20px !important;
+    min-height: 0 !important;
+  }
+
   input,
   select,
   textarea {
