@@ -5,6 +5,8 @@ import com.dormfinder.dto.PageResponse;
 import com.dormfinder.dto.UserSummaryDTO;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.User;
+import com.dormfinder.entity.VerificationStatus;
+import com.dormfinder.repository.PropertyRepository;
 import com.dormfinder.repository.LandlordProfileRepository;
 import com.dormfinder.repository.StudentProfileRepository;
 import com.dormfinder.repository.UserRepository;
@@ -33,12 +35,15 @@ public class AdminService {
     @Autowired
     private LandlordProfileRepository landlordProfileRepository;
 
+    @Autowired
+    private PropertyRepository propertyRepository;
+
     @Transactional(readOnly = true)
     public Map<String, Object> getAdminDashboardMetrics() {
         long totalUsers = userRepository.count();
         long totalStudents = userRepository.countByRole(Role.STUDENT);
         long totalLandlords = userRepository.countByRole(Role.LANDLORD);
-        long pendingVerifications = landlordProfileRepository.countByVerificationStatus("PENDING");
+        long pendingVerifications = propertyRepository.countByVerificationStatus(VerificationStatus.PENDING);
 
         Map<String, Object> metrics = new HashMap<>();
         metrics.put("totalUsers", totalUsers);

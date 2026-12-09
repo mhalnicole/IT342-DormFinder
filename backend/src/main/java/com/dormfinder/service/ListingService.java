@@ -8,6 +8,7 @@ import com.dormfinder.dto.PropertyRequest;
 import com.dormfinder.dto.RoomDTO;
 import com.dormfinder.dto.RoomRequest;
 import com.dormfinder.entity.AppointmentStatus;
+import com.dormfinder.entity.LandlordProfile;
 import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.Property;
 import com.dormfinder.entity.Role;
@@ -15,6 +16,8 @@ import com.dormfinder.entity.RoomListing;
 import com.dormfinder.entity.RoomStatus;
 import com.dormfinder.entity.RoomType;
 import com.dormfinder.entity.User;
+import com.dormfinder.entity.VerificationStatus;
+import com.dormfinder.repository.LandlordProfileRepository;
 import com.dormfinder.repository.PropertyRepository;
 import com.dormfinder.repository.RoomListingRepository;
 import com.dormfinder.repository.UserRepository;
@@ -52,6 +55,9 @@ public class ListingService {
     @Autowired
     private CloudinaryService cloudinaryService;
 
+    @Autowired
+    private LandlordProfileRepository landlordProfileRepository;
+
     @Transactional(readOnly = true)
     public List<PropertyDTO> getMyProperties(String email) {
         User landlord = findLandlord(email);
@@ -67,6 +73,7 @@ public class ListingService {
         User landlord = findLandlord(email);
         Property property = new Property();
         property.setLandlord(landlord);
+        property.setVerificationStatus(VerificationStatus.PENDING);
         copyPropertyFields(request, property);
         Property saved = propertyRepository.save(property);
         return toPropertyDTO(saved);
@@ -77,8 +84,72 @@ public class ListingService {
         User landlord = findLandlord(email);
         Property property = findOwnedProperty(landlord, propertyId);
         copyPropertyFields(request, property);
+        sendBackForReview(property);
         Property saved = propertyRepository.save(property);
         return toPropertyDTO(saved);
+    }
+
+    @Transactional
+    public PropertyDTO uploadPermitPhoto(String email, Long propertyId, MultipartFile file) {
+        User landlord = findLandlord(email);
+        Property property = findOwnedProperty(landlord, propertyId);
+        checkPhotoFile(file);
+
+        String photoUrl = cloudinaryService.uploadImage(file);
+        property.setPermitPhotoUrl(photoUrl);
+        sendBackForReview(property);
+        Property saved = propertyRepository.save(property);
+        return toPropertyDTO(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PropertyDTO> getPropertiesForReview(VerificationStatus status) {
+        List<PropertyDTO> result = new ArrayList<>();
+        for (Property property : propertyRepository.findByVerificationStatusOrderByCreatedAtAsc(status)) {
+            result.add(toPropertyDTO(property));
+        }
+        return result;
+    }
+
+    @Transactional
+    public PropertyDTO reviewProperty(Long propertyId, VerificationStatus decision, String note) {
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Property not found."));
+        String reason = cleanText(note);
+
+        if (decision == VerificationStatus.PENDING) {
+            throw new IllegalArgumentException("Please choose Approve, Reject or Request Resubmission.");
+        }
+        if (decision == VerificationStatus.APPROVED && property.getPermitPhotoUrl() == null) {
+            throw new IllegalArgumentException("This place has no permit document yet. Request a resubmission instead.");
+        }
+        if (decision != VerificationStatus.APPROVED && reason.isEmpty()) {
+            throw new IllegalArgumentException("Please write a reason so the landlord knows what to fix.");
+        }
+
+        property.setVerificationStatus(decision);
+        property.setVerificationNote(reason);
+        Property saved = propertyRepository.save(property);
+
+        if (decision == VerificationStatus.APPROVED) {
+            markLandlordVerified(property.getLandlord());
+        }
+        return toPropertyDTO(saved);
+    }
+
+    private void sendBackForReview(Property property) {
+        VerificationStatus status = property.getVerificationStatus();
+        if (status == VerificationStatus.REJECTED || status == VerificationStatus.NEEDS_RESUBMISSION) {
+            property.setVerificationStatus(VerificationStatus.PENDING);
+        }
+    }
+
+    private void markLandlordVerified(User landlord) {
+        LandlordProfile profile = landlord.getLandlordProfile();
+        if (profile != null) {
+            profile.setVerificationStatus("APPROVED");
+            landlordProfileRepository.save(profile);
+        }
     }
 
     @Transactional
@@ -148,6 +219,10 @@ public class ListingService {
         for (RoomListing room : roomListingRepository.findByStatus(RoomStatus.AVAILABLE)) {
             Property property = room.getProperty();
 
+            if (!property.isApproved()) {
+                continue;
+            }
+
             if (keyword != null && !keyword.trim().isEmpty()) {
                 String word = keyword.trim().toLowerCase();
                 boolean matches = property.getName().toLowerCase().contains(word)
@@ -200,6 +275,9 @@ public class ListingService {
     public RoomDTO getRoomDetails(Long roomId) {
         RoomListing room = roomListingRepository.findById(roomId)
                 .orElseThrow(() -> new ResourceNotFoundException("Room listing not found."));
+        if (!room.getProperty().isApproved()) {
+            throw new ResourceNotFoundException("Room listing not found.");
+        }
         return toRoomDTO(room);
     }
 
@@ -338,6 +416,16 @@ public class ListingService {
         dto.setHouseRules(property.getHouseRules());
         dto.setLatitude(property.getLatitude());
         dto.setLongitude(property.getLongitude());
+        dto.setVerificationStatus(property.getVerificationStatus());
+        dto.setVerificationNote(property.getVerificationNote());
+        dto.setPermitPhotoUrl(property.getPermitPhotoUrl());
+
+        User landlord = property.getLandlord();
+        dto.setLandlordName(landlord.getFirstName() + " " + landlord.getLastName());
+        dto.setLandlordEmail(landlord.getEmail());
+        if (landlord.getLandlordProfile() != null) {
+            dto.setBusinessPermitNo(landlord.getLandlordProfile().getBusinessPermitNo());
+        }
 
         List<RoomDTO> rooms = new ArrayList<>();
         for (RoomListing room : property.getRooms()) {

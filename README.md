@@ -86,6 +86,13 @@ Not included in Increment 3: room photos and maps. Both were added later (see Pr
 4. **Sort:** Students can sort results by Nearest to CIT-U. Rooms without a pin come last.
 5. **Map tiles:** The map uses Leaflet with free OpenStreetMap tiles, so there is no API key. If the tiles cannot load (no internet), the rest of the page still works.
 
+### Property Verification (FR-029, FR-030)
+1. **Pending by default:** Every new property starts as `PENDING`. Students only see and book rooms in `APPROVED` (Verified) places. Booking a room in an unverified place is refused by the backend too.
+2. **Permit upload (Landlord):** On My Listings, the landlord uploads a photo of the business permit or barangay clearance for each place. It is stored on Cloudinary.
+3. **Review queue (Admin):** The admin dashboard lists places by status. The admin views the permit, then chooses **Approve**, **Request Resubmission** or **Reject**. A reason is required to reject or request resubmission, and a place cannot be approved without a permit document.
+4. **Resubmission:** When a rejected or returned place is edited, or a new permit is uploaded, it goes back to `PENDING` for another review.
+5. **Badge:** Approved places show a green **Verified** badge on the student's room cards.
+
 ---
 
 ## 3. Technology Stack
@@ -204,7 +211,7 @@ cd backend
 # Linux / macOS:
 ./mvnw test
 ```
-Expected result: `Tests run: 55, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
+Expected result: `Tests run: 62, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
 
 What the tests cover:
 
@@ -213,7 +220,7 @@ What the tests cover:
 | `controller/ApiErrorHandlingTest` | Real security rules and error handler: valid requests (200, 201), bad input (400), no login (401), wrong role (403), another landlord's room (404), delete blocked by viewings (409), Gmail or Cloudinary down (503), pagination |
 | `service/ExternalServiceTest` | Cloudinary with missing keys or no connection, Gmail failure, and Gmail not set up |
 | `service/AuthServiceTest`, `UserServiceTest`, `PasswordResetServiceTest` | Register, profile, change password, forgot and reset password rules |
-| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, map pin and distance to CIT-U, nearest sort, booking and appointment status rules |
+| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, map pin and distance to CIT-U, nearest sort, property verification, booking and appointment status rules |
 | `security/JwtUtilTest` | Creating and checking login tokens |
 
 To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`
@@ -242,11 +249,14 @@ To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`
 - `GET /api/admin/dashboard` - Retrieve system health and user counts (*Requires `ROLE_ADMIN`*)
 - `GET /api/admin/users` - List registered users one page at a time. Optional `keyword`, `page` (from 0) and `size` (1 to 50, default 10) (*Requires `ROLE_ADMIN`*)
 - `PATCH /api/admin/users/{id}/toggle-status` - Activate or deactivate an account (*Requires `ROLE_ADMIN`*)
+- `GET /api/admin/properties?status=PENDING` - Verification queue. `status` is `PENDING`, `APPROVED`, `REJECTED` or `NEEDS_RESUBMISSION` (*Requires `ROLE_ADMIN`*)
+- `PATCH /api/admin/properties/{id}/verification` - Save a decision. Body: `status` and `note` (note required to reject or request resubmission) (*Requires `ROLE_ADMIN`*)
 
 ### Listing Endpoints (*Requires `ROLE_LANDLORD`*)
 - `GET /api/landlord/properties` - List my properties with their rooms
 - `POST /api/landlord/properties` - Create a property
 - `PUT /api/landlord/properties/{id}` - Update a property
+- `POST /api/landlord/properties/{id}/permit` - Upload the permit document for review (form field `file`, JPG, PNG or WEBP, up to 5 MB)
 - `DELETE /api/landlord/properties/{id}` - Delete a property and its rooms (blocked with 409 while a room has pending or confirmed viewings)
 - `POST /api/landlord/properties/{id}/rooms` - Add a room to a property
 - `PUT /api/landlord/rooms/{id}` - Update a room

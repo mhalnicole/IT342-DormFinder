@@ -46,6 +46,16 @@ public class Property {
     @Column(name = "longitude")
     private Double longitude;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "verification_status", length = 25)
+    private VerificationStatus verificationStatus = VerificationStatus.PENDING;
+
+    @Column(name = "verification_note", length = 300)
+    private String verificationNote;
+
+    @Column(name = "permit_photo_url", length = 500)
+    private String permitPhotoUrl;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -86,6 +96,24 @@ public class Property {
 
     public Double getLongitude() { return longitude; }
     public void setLongitude(Double longitude) { this.longitude = longitude; }
+
+    public VerificationStatus getVerificationStatus() {
+        if (verificationStatus == null) {
+            return VerificationStatus.PENDING;
+        }
+        return verificationStatus;
+    }
+    public void setVerificationStatus(VerificationStatus verificationStatus) { this.verificationStatus = verificationStatus; }
+
+    public String getVerificationNote() { return verificationNote; }
+    public void setVerificationNote(String verificationNote) { this.verificationNote = verificationNote; }
+
+    public String getPermitPhotoUrl() { return permitPhotoUrl; }
+    public void setPermitPhotoUrl(String permitPhotoUrl) { this.permitPhotoUrl = permitPhotoUrl; }
+
+    public boolean isApproved() {
+        return getVerificationStatus() == VerificationStatus.APPROVED;
+    }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

@@ -13,6 +13,8 @@ import com.dormfinder.entity.RoomListing;
 import com.dormfinder.entity.RoomStatus;
 import com.dormfinder.entity.RoomType;
 import com.dormfinder.entity.User;
+import com.dormfinder.entity.VerificationStatus;
+import com.dormfinder.repository.LandlordProfileRepository;
 import com.dormfinder.repository.PropertyRepository;
 import com.dormfinder.repository.RoomListingRepository;
 import com.dormfinder.repository.UserRepository;
@@ -50,6 +52,9 @@ class ListingServiceTest {
     @Mock
     private ViewingAppointmentRepository appointmentRepository;
 
+    @Mock
+    private LandlordProfileRepository landlordProfileRepository;
+
     @InjectMocks
     private ListingService listingService;
 
@@ -69,6 +74,7 @@ class ListingServiceTest {
         property.setAddress("45 V. Rama Avenue");
         property.setBarangay("Sambag 2");
         property.setGenderRestriction(GenderRestriction.FEMALE);
+        property.setVerificationStatus(VerificationStatus.APPROVED);
     }
 
     private RoomRequest roomRequest(RoomType type, int capacity, int vacantSlots) {
@@ -225,6 +231,7 @@ class ListingServiceTest {
         farProperty.setGenderRestriction(GenderRestriction.COED);
         farProperty.setLatitude(10.3500);
         farProperty.setLongitude(123.9100);
+        farProperty.setVerificationStatus(VerificationStatus.APPROVED);
 
         Property noPinProperty = new Property();
         noPinProperty.setId(12L);
@@ -233,6 +240,7 @@ class ListingServiceTest {
         noPinProperty.setAddress("Some Street");
         noPinProperty.setBarangay("Basak");
         noPinProperty.setGenderRestriction(GenderRestriction.COED);
+        noPinProperty.setVerificationStatus(VerificationStatus.APPROVED);
 
         property.setLatitude(10.2990);
         property.setLongitude(123.8830);
@@ -249,5 +257,82 @@ class ListingServiceTest {
         assertEquals("Near Room", result.get(0).getRoomName());
         assertEquals("Far Room", result.get(1).getRoomName());
         assertEquals("No Pin Room", result.get(2).getRoomName());
+    }
+
+    @Test
+    void newPropertyStartsPendingReview() {
+        when(userRepository.findByEmail("landlord@dormfinder.com")).thenReturn(Optional.of(landlord));
+        when(propertyRepository.save(any(Property.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        PropertyDTO result = listingService.createProperty("landlord@dormfinder.com", propertyRequest(null, null));
+
+        assertEquals(VerificationStatus.PENDING, result.getVerificationStatus());
+    }
+
+    @Test
+    void searchHidesPlacesThatAreNotApproved() {
+        Property pendingProperty = new Property();
+        pendingProperty.setId(13L);
+        pendingProperty.setLandlord(landlord);
+        pendingProperty.setName("New House");
+        pendingProperty.setAddress("New Street");
+        pendingProperty.setBarangay("Basak");
+        pendingProperty.setGenderRestriction(GenderRestriction.COED);
+        pendingProperty.setVerificationStatus(VerificationStatus.PENDING);
+
+        RoomListing approvedRoom = room("Approved Room", "3000", false);
+        RoomListing pendingRoom = room("Pending Room", "2000", false);
+        pendingRoom.setProperty(pendingProperty);
+        when(roomListingRepository.findByStatus(RoomStatus.AVAILABLE)).thenReturn(List.of(approvedRoom, pendingRoom));
+
+        List<RoomDTO> result = listingService.searchRooms(null, null, null, null, null, null, null, null, null, null);
+
+        assertEquals(1, result.size());
+        assertEquals("Approved Room", result.get(0).getRoomName());
+    }
+
+    @Test
+    void reviewRejectNeedsAReason() {
+        property.setVerificationStatus(VerificationStatus.PENDING);
+        when(propertyRepository.findById(10L)).thenReturn(Optional.of(property));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> listingService.reviewProperty(10L, VerificationStatus.REJECTED, "  "));
+        assertEquals("Please write a reason so the landlord knows what to fix.", error.getMessage());
+        verify(propertyRepository, never()).save(any());
+    }
+
+    @Test
+    void reviewApproveNeedsPermitDocument() {
+        property.setVerificationStatus(VerificationStatus.PENDING);
+        when(propertyRepository.findById(10L)).thenReturn(Optional.of(property));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> listingService.reviewProperty(10L, VerificationStatus.APPROVED, null));
+        verify(propertyRepository, never()).save(any());
+    }
+
+    @Test
+    void reviewApproveWithPermitMakesPlaceApproved() {
+        property.setVerificationStatus(VerificationStatus.PENDING);
+        property.setPermitPhotoUrl("https://res.cloudinary.com/demo/permit.jpg");
+        when(propertyRepository.findById(10L)).thenReturn(Optional.of(property));
+        when(propertyRepository.save(any(Property.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        PropertyDTO result = listingService.reviewProperty(10L, VerificationStatus.APPROVED, null);
+
+        assertEquals(VerificationStatus.APPROVED, result.getVerificationStatus());
+    }
+
+    @Test
+    void editingRejectedPlaceSendsItBackForReview() {
+        property.setVerificationStatus(VerificationStatus.REJECTED);
+        when(userRepository.findByEmail("landlord@dormfinder.com")).thenReturn(Optional.of(landlord));
+        when(propertyRepository.findById(10L)).thenReturn(Optional.of(property));
+        when(propertyRepository.save(any(Property.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        PropertyDTO result = listingService.updateProperty("landlord@dormfinder.com", 10L, propertyRequest(null, null));
+
+        assertEquals(VerificationStatus.PENDING, result.getVerificationStatus());
     }
 }

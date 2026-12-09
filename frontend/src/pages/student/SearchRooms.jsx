@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, MapPin, BedDouble, X, Map as MapIcon } from 'lucide-react';
+import { Search, MapPin, BedDouble, X, ShieldCheck, Map as MapIcon } from 'lucide-react';
 import { api } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import PageHero from '../../components/PageHero';
@@ -407,6 +407,7 @@ export default function SearchRooms() {
                     )}
                     {!room.photoUrl && <BedDouble size={34} color="var(--line-strong)" />}
                     <span className="badge badge-gold" style={{ position: 'absolute', top: 12, left: 12 }}>{genderLabel(room.genderRestriction)}</span>
+                    <span className="badge badge-green" style={{ position: 'absolute', top: 12, right: 12, pointerEvents: 'none' }}><ShieldCheck size={12} /> Verified</span>
                   </div>
                   <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
                     <h3 style={{ fontSize: 16.5, fontWeight: 800, color: 'var(--ink)' }}>{room.propertyName}</h3>

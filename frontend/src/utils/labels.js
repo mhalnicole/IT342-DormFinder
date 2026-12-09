@@ -45,6 +45,20 @@ export function statusPillClass(status) {
   return 'badge badge-red';
 }
 
+export function verificationLabel(status) {
+  if (status === 'APPROVED') return 'Verified';
+  if (status === 'REJECTED') return 'Rejected';
+  if (status === 'NEEDS_RESUBMISSION') return 'Needs resubmission';
+  return 'Pending review';
+}
+
+export function verificationPillClass(status) {
+  if (status === 'APPROVED') return 'badge badge-green';
+  if (status === 'REJECTED') return 'badge badge-red';
+  if (status === 'NEEDS_RESUBMISSION') return 'badge badge-blue';
+  return 'badge badge-gold';
+}
+
 export function formatPeso(amount) {
   return 'PHP ' + Number(amount).toLocaleString('en-PH', { minimumFractionDigits: 2 });
 }

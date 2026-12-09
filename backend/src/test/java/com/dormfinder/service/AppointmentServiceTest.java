@@ -13,6 +13,7 @@ import com.dormfinder.entity.RoomStatus;
 import com.dormfinder.entity.RoomType;
 import com.dormfinder.entity.StudentProfile;
 import com.dormfinder.entity.User;
+import com.dormfinder.entity.VerificationStatus;
 import com.dormfinder.entity.ViewingAppointment;
 import com.dormfinder.repository.RoomListingRepository;
 import com.dormfinder.repository.UserRepository;
@@ -69,6 +70,7 @@ class AppointmentServiceTest {
         property.setName("Sambag Green Boarding House");
         property.setAddress("45 V. Rama Avenue");
         property.setGenderRestriction(GenderRestriction.COED);
+        property.setVerificationStatus(VerificationStatus.APPROVED);
 
         room = new RoomListing();
         room.setId(20L);
@@ -115,6 +117,18 @@ class AppointmentServiceTest {
         profile.setUser(student);
         profile.setGender(gender);
         student.setStudentProfile(profile);
+    }
+
+    @Test
+    void requestViewingRejectsPlaceWaitingForVerification() {
+        room.getProperty().setVerificationStatus(VerificationStatus.PENDING);
+        when(userRepository.findByEmail("student@cit.edu")).thenReturn(Optional.of(student));
+        when(roomListingRepository.findById(20L)).thenReturn(Optional.of(room));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> appointmentService.requestViewing("student@cit.edu", request(LocalDate.now().plusDays(3), "9:00 AM - 10:00 AM")));
+        assertEquals("This place is still waiting for admin verification.", error.getMessage());
+        verify(appointmentRepository, never()).save(any());
     }
 
     @Test

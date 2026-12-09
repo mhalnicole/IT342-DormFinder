@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus, MapPin } from 'lucide-react';
+import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus, MapPin, FileCheck, Eye } from 'lucide-react';
 import { api } from '../../services/api';
 import PageHero from '../../components/PageHero';
 import PropertyMap from '../../components/PropertyMap';
@@ -7,6 +7,7 @@ import PhotoViewer from '../../components/PhotoViewer';
 import {
   ROOM_TYPES, GENDERS, ROOM_STATUSES, CLASSIFICATIONS,
   roomTypeLabel, genderLabel, roomStatusLabel, statusPillClass, formatPeso, amenityList,
+  verificationLabel, verificationPillClass,
   pageStyle, labelStyle, errorStyle, successStyle, smallButtonStyle, dangerButtonStyle,
 } from '../../utils/labels';
 
@@ -52,6 +53,7 @@ export default function MyListings() {
   const [editingRoomId, setEditingRoomId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploadingRoomId, setUploadingRoomId] = useState(null);
+  const [uploadingPermitId, setUploadingPermitId] = useState(null);
 
   function openPhoto(property, room) {
     setViewedPhoto({ url: room.photoUrl, title: property.name + ' | ' + room.roomName });
@@ -297,6 +299,64 @@ export default function MyListings() {
     }
   }
 
+  async function handlePermitChange(property, e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) {
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showError('The file is too large. Please upload an image up to 5 MB.');
+      return;
+    }
+    if (uploadingPermitId !== null) {
+      return;
+    }
+    setUploadingPermitId(property.id);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await api.upload('/landlord/properties/' + property.id + '/permit', formData);
+      showMessage(res.message);
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      setUploadingPermitId(null);
+    }
+  }
+
+  function permitButtonLabel(property) {
+    if (uploadingPermitId === property.id) {
+      return 'Uploading...';
+    }
+    if (property.permitPhotoUrl) {
+      return 'Replace Permit';
+    }
+    return 'Upload Permit';
+  }
+
+  function verificationMessage(property) {
+    const status = property.verificationStatus;
+    if (status === 'APPROVED') {
+      return 'Students can see and book this place.';
+    }
+    if (status === 'REJECTED') {
+      return 'Rejected by the admin: ' + property.verificationNote + ' Edit the details or upload a new permit to send it back for review.';
+    }
+    if (status === 'NEEDS_RESUBMISSION') {
+      return 'The admin asked for changes: ' + property.verificationNote;
+    }
+    if (property.permitPhotoUrl) {
+      return 'Waiting for the admin to review. Students will see this place once it is verified.';
+    }
+    return 'Upload your business permit or barangay clearance so the admin can verify this place.';
+  }
+
+  function openPermit(property) {
+    setViewedPhoto({ url: property.permitPhotoUrl, title: property.name + ' | Permit document' });
+  }
+
   function photoButtonLabel(room) {
     if (uploadingRoomId === room.id) {
       return 'Uploading...';
@@ -434,6 +494,22 @@ export default function MyListings() {
                 <button style={smallButtonStyle} onClick={() => startEditProperty(property)}><Pencil size={12} /> Edit</button>
                 <button style={dangerButtonStyle} onClick={() => handleDeleteProperty(property)}><Trash2 size={12} /> Delete</button>
               </div>
+            </div>
+
+            <div className="verify-box">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                <span className={verificationPillClass(property.verificationStatus)}>{verificationLabel(property.verificationStatus)}</span>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {property.permitPhotoUrl && (
+                    <button type="button" style={smallButtonStyle} onClick={() => openPermit(property)}><Eye size={12} /> View Permit</button>
+                  )}
+                  <label style={{ ...smallButtonStyle, cursor: 'pointer' }}>
+                    <FileCheck size={12} /> {permitButtonLabel(property)}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => handlePermitChange(property, e)} style={{ display: 'none' }} />
+                  </label>
+                </div>
+              </div>
+              <p style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 8, lineHeight: 1.5 }}>{verificationMessage(property)}</p>
             </div>
 
             {roomPropertyId === property.id && (

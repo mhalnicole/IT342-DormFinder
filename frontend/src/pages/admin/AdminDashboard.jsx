@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import { Users, GraduationCap, Building, Shield, RefreshCw, CheckCircle, XCircle, Search } from 'lucide-react';
+import VerificationQueue from './VerificationQueue';
+import { Users, GraduationCap, Building, ShieldCheck, RefreshCw, CheckCircle, XCircle, Search } from 'lucide-react';
 import PageHero from '../../components/PageHero';
 import Pagination from '../../components/Pagination';
 
@@ -26,7 +27,7 @@ const rolePills = {
 
 export default function AdminDashboard() {
   const { user }  = useAuth();
-  const [metrics, setMetrics]         = useState({ totalUsers:0, totalStudents:0, totalLandlords:0 });
+  const [metrics, setMetrics]         = useState({ totalUsers:0, totalStudents:0, totalLandlords:0, pendingVerifications:0 });
   const [usersList, setUsersList]     = useState([]);
   const [loading, setLoading]         = useState(true);
   const [actionMsg, setActionMsg]     = useState('');
@@ -145,13 +146,15 @@ export default function AdminDashboard() {
             value={metrics.totalLandlords}
           />
           <StatCard
-            icon={<Shield size={22}/>}
-            iconBg="var(--info-soft)"
-            iconColor="var(--info)"
-            label="Admins"
-            value={metrics.totalUsers - metrics.totalStudents - metrics.totalLandlords}
+            icon={<ShieldCheck size={22}/>}
+            iconBg="var(--gold-soft)"
+            iconColor="var(--gold-dark)"
+            label="Pending Reviews"
+            value={metrics.pendingVerifications}
           />
         </div>
+
+        <VerificationQueue onDecision={load} />
 
         <div className="card" style={{ overflow: 'hidden' }}>
         
