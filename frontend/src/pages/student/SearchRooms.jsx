@@ -58,6 +58,7 @@ export default function SearchRooms() {
   const [bookingError, setBookingError] = useState('');
   const [sending, setSending] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [mapRooms, setMapRooms] = useState([]);
 
   useEffect(() => {
     searchRooms(filters, 0);
@@ -81,10 +82,7 @@ export default function SearchRooms() {
     }
   }
 
-  async function searchRooms(currentFilters, pageNumber) {
-    setLoading(true);
-    setError('');
-    setAppliedFilters(currentFilters);
+  function buildParams(currentFilters) {
     const params = new URLSearchParams();
     if (currentFilters.keyword.trim() !== '') params.append('keyword', currentFilters.keyword.trim());
     if (currentFilters.minPrice !== '') params.append('minPrice', currentFilters.minPrice);
@@ -96,10 +94,23 @@ export default function SearchRooms() {
     if (currentFilters.privateBathroom) params.append('privateBathroom', 'true');
     if (currentFilters.kitchenAccess) params.append('kitchenAccess', 'true');
     params.append('sort', currentFilters.sort);
+    return params;
+  }
+
+  async function searchRooms(currentFilters, pageNumber) {
+    setLoading(true);
+    setError('');
+    setAppliedFilters(currentFilters);
+    const params = buildParams(currentFilters);
     params.append('page', pageNumber);
+    const mapParams = buildParams(currentFilters);
+    mapParams.append('page', 0);
+    mapParams.append('size', 50);
 
     try {
       const res = await api.get('/student/rooms?' + params.toString());
+      const mapRes = await api.get('/student/rooms?' + mapParams.toString());
+      setMapRooms(mapRes.data.content);
       setRooms(res.data.content);
       setPage(res.data.page);
       setTotalPages(res.data.totalPages);
@@ -185,7 +196,7 @@ export default function SearchRooms() {
   function resultPoints() {
     const points = [];
     const seenProperties = [];
-    for (const room of rooms) {
+    for (const room of mapRooms) {
       if (hasPin(room) && !seenProperties.includes(room.propertyId)) {
         seenProperties.push(room.propertyId);
         points.push({ id: room.propertyId, latitude: room.latitude, longitude: room.longitude, label: room.propertyName });
@@ -195,7 +206,7 @@ export default function SearchRooms() {
   }
 
   function resultMapKey() {
-    return rooms.map(room => room.id).join('-');
+    return mapRooms.map(room => room.id).join('-');
   }
 
   function selectedRoomPoints() {
@@ -351,7 +362,7 @@ export default function SearchRooms() {
             {showMap && rooms.length > 0 && (
               <div style={{ marginBottom: 18 }}>
                 <PropertyMap key={resultMapKey()} points={resultPoints()} height={340} />
-                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>Maroon dots are boarding houses on this page. The gold dot is CIT-U.</p>
+                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>Maroon dots are all the places that match your search. The gold dot is CIT-U.</p>
               </div>
             )}
             {rooms.length === 0 && (

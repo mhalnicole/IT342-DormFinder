@@ -82,7 +82,7 @@ Not included in Increment 3: room photos and maps. Both were added later (see Pr
 ### Maps and Distance to CIT-U (FR-015 to FR-017)
 1. **Map pin (Landlord):** In the property form, the landlord clicks the map to drop a pin on the boarding house. The latitude and longitude are saved on the property. Both must be set together, or neither.
 2. **Distance (Student):** Each room card shows how far the property is from CIT-U, for example `1.6 km from CIT-U`. The backend works this out as a straight-line distance with the Haversine formula, so no paid API is needed.
-3. **Map views (Student):** Show Map on the search page puts every boarding house on the current page on one map, next to the CIT-U marker. The booking form shows the room's location too.
+3. **Map views (Student):** Show Map on the search page puts every place that matches the search on one map (up to 50 rooms), next to the CIT-U marker. The booking form shows the room's location too.
 4. **Sort:** Students can sort results by Nearest to CIT-U. Rooms without a pin come last.
 5. **Map tiles:** The map uses Leaflet with free OpenStreetMap tiles, so there is no API key. If the tiles cannot load (no internet), the rest of the page still works.
 
