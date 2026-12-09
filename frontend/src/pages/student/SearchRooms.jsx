@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, MapPin, BedDouble, X } from 'lucide-react';
+import { Search, MapPin, BedDouble, X, ShieldCheck, Images, Map as MapIcon } from 'lucide-react';
 import { api } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import PageHero from '../../components/PageHero';
+import PropertyMap from '../../components/PropertyMap';
+import PhotoViewer from '../../components/PhotoViewer';
 import {
   ROOM_TYPES, GENDERS,
-  roomTypeLabel, genderLabel, formatPeso, amenityList,
+  roomTypeLabel, genderLabel, formatPeso, amenityList, roomPhotoUrls,
   pageStyle, labelStyle, errorStyle, successStyle, smallButtonStyle,
 } from '../../utils/labels';
 
@@ -38,6 +40,14 @@ function startingFilters(location) {
   return emptyFilters;
 }
 
+function cardDelay(index) {
+  let position = index;
+  if (position > 8) {
+    position = 8;
+  }
+  return (position * 45) + 'ms';
+}
+
 export default function SearchRooms() {
   const location = useLocation();
   const [filters, setFilters] = useState(startingFilters(location));
@@ -55,11 +65,29 @@ export default function SearchRooms() {
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [booking, setBooking] = useState({ preferredDate: '', timeSlot: '', notes: '' });
   const [bookingError, setBookingError] = useState('');
+  const [viewedPhoto, setViewedPhoto] = useState(null);
+  const bookingFormRef = useRef(null);
   const [sending, setSending] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [mapRooms, setMapRooms] = useState([]);
 
   useEffect(() => {
     searchRooms(filters, 0);
   }, []);
+
+  useEffect(() => {
+    if (selectedRoom && bookingFormRef.current) {
+      bookingFormRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [selectedRoom]);
+
+  function openPhoto(room) {
+    setViewedPhoto({ photos: roomPhotoUrls(room), startIndex: 0, title: room.propertyName + ' | ' + room.roomName });
+  }
+
+  function closePhoto() {
+    setViewedPhoto(null);
+  }
 
   async function loadFreeSlots(roomId, date) {
     setTimeSlots([]);
@@ -79,10 +107,7 @@ export default function SearchRooms() {
     }
   }
 
-  async function searchRooms(currentFilters, pageNumber) {
-    setLoading(true);
-    setError('');
-    setAppliedFilters(currentFilters);
+  function buildParams(currentFilters) {
     const params = new URLSearchParams();
     if (currentFilters.keyword.trim() !== '') params.append('keyword', currentFilters.keyword.trim());
     if (currentFilters.minPrice !== '') params.append('minPrice', currentFilters.minPrice);
@@ -94,10 +119,23 @@ export default function SearchRooms() {
     if (currentFilters.privateBathroom) params.append('privateBathroom', 'true');
     if (currentFilters.kitchenAccess) params.append('kitchenAccess', 'true');
     params.append('sort', currentFilters.sort);
+    return params;
+  }
+
+  async function searchRooms(currentFilters, pageNumber) {
+    setLoading(true);
+    setError('');
+    setAppliedFilters(currentFilters);
+    const params = buildParams(currentFilters);
     params.append('page', pageNumber);
+    const mapParams = buildParams(currentFilters);
+    mapParams.append('page', 0);
+    mapParams.append('size', 50);
 
     try {
       const res = await api.get('/student/rooms?' + params.toString());
+      const mapRes = await api.get('/student/rooms?' + mapParams.toString());
+      setMapRooms(mapRes.data.content);
       setRooms(res.data.content);
       setPage(res.data.page);
       setTotalPages(res.data.totalPages);
@@ -176,6 +214,44 @@ export default function SearchRooms() {
     }
   }
 
+  function hasPin(room) {
+    return room.latitude !== null && room.latitude !== undefined && room.longitude !== null && room.longitude !== undefined;
+  }
+
+  function resultPoints() {
+    const points = [];
+    const seenProperties = [];
+    for (const room of mapRooms) {
+      if (hasPin(room) && !seenProperties.includes(room.propertyId)) {
+        seenProperties.push(room.propertyId);
+        points.push({ id: room.propertyId, latitude: room.latitude, longitude: room.longitude, label: room.propertyName });
+      }
+    }
+    return points;
+  }
+
+  function resultMapKey() {
+    return mapRooms.map(room => room.id).join('-');
+  }
+
+  function selectedRoomPoints() {
+    if (!selectedRoom || !hasPin(selectedRoom)) {
+      return [];
+    }
+    return [{ id: selectedRoom.propertyId, latitude: selectedRoom.latitude, longitude: selectedRoom.longitude, label: selectedRoom.propertyName }];
+  }
+
+  function toggleMap() {
+    setShowMap(!showMap);
+  }
+
+  function mapButtonLabel() {
+    if (showMap) {
+      return 'Hide Map';
+    }
+    return 'Show Map';
+  }
+
   let resultText = totalRooms + ' rooms found';
   if (totalRooms === 1) {
     resultText = '1 room found';
@@ -184,14 +260,14 @@ export default function SearchRooms() {
   return (
     <>
       <form onSubmit={handleSearch}>
-        <PageHero centered title="Find your room near CIT-U" subtitle="Search boarding houses and dorms by barangay, street or name">
+        <PageHero centered title="Find your room near CIT-U">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, maxWidth: 560, margin: '0 auto', background: 'var(--white)', borderRadius: 999, padding: 6 }}>
             <Search size={18} style={{ marginLeft: 12, color: 'var(--text-faint)', flexShrink: 0 }} />
             <input
               name="keyword"
               value={filters.keyword}
               onChange={handleFilterChange}
-              placeholder="Barangay, street or boarding house name"
+              placeholder="e.g. Sambag, Tisa"
               aria-label="Search rooms"
               style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: 14.5, padding: '8px 4px', background: 'transparent', color: 'var(--ink)', fontFamily: 'inherit' }}
             />
@@ -201,7 +277,7 @@ export default function SearchRooms() {
 
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 24px 0' }}>
           <div className="card" style={{ padding: 20 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12 }}>
               <div>
                 <label style={labelStyle}>Min price</label>
                 <input className="text-input" type="number" min="0" name="minPrice" value={filters.minPrice} onChange={handleFilterChange} placeholder="0" />
@@ -224,11 +300,12 @@ export default function SearchRooms() {
                   {GENDERS.map(g => <option key={g} value={g}>{genderLabel(g)}</option>)}
                 </select>
               </div>
-              <div>
+              <div className="filter-wide">
                 <label style={labelStyle}>Sort by</label>
                 <select className="text-input" name="sort" value={filters.sort} onChange={handleFilterChange}>
-                  <option value="priceLow">Price: Low to High</option>
-                  <option value="priceHigh">Price: High to Low</option>
+                  <option value="priceLow">Lowest price first</option>
+                  <option value="priceHigh">Highest price first</option>
+                  <option value="nearest">Nearest to CIT-U</option>
                 </select>
               </div>
             </div>
@@ -257,12 +334,18 @@ export default function SearchRooms() {
         )}
 
         {selectedRoom && (
-          <form onSubmit={handleBookingSubmit} className="card" style={{ padding: 22, marginBottom: 22, border: '1px solid var(--maroon)' }}>
+          <form ref={bookingFormRef} onSubmit={handleBookingSubmit} className="card rise-in" style={{ padding: 22, marginBottom: 22, border: '1px solid var(--maroon)', scrollMarginTop: 90 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
               <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Book a viewing: {selectedRoom.propertyName} | {selectedRoom.roomName}</h2>
               <button type="button" style={smallButtonStyle} onClick={closeBooking} aria-label="Close booking form"><X size={14} /></button>
             </div>
             {bookingError && <div style={errorStyle}>{bookingError}</div>}
+            {hasPin(selectedRoom) && (
+              <div style={{ marginBottom: 14 }}>
+                <PropertyMap key={selectedRoom.id} points={selectedRoomPoints()} height={220} />
+                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>{selectedRoom.address}, {selectedRoom.barangay} | {selectedRoom.distanceKm} km from CIT-U</p>
+              </div>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
               <div>
                 <label style={labelStyle}>Preferred date</label>
@@ -295,7 +378,18 @@ export default function SearchRooms() {
 
         {!loading && (
           <>
-            <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 14 }}>{resultText}</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+              <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-soft)' }}>{resultText}</p>
+              {rooms.length > 0 && (
+                <button type="button" style={smallButtonStyle} onClick={toggleMap}><MapIcon size={13} /> {mapButtonLabel()}</button>
+              )}
+            </div>
+            {showMap && rooms.length > 0 && (
+              <div className="map-reveal" style={{ marginBottom: 18 }}>
+                <PropertyMap key={resultMapKey()} points={resultPoints()} height={340} />
+                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>Maroon dots are all the places that match your search. The gold dot is CIT-U.</p>
+              </div>
+            )}
             {rooms.length === 0 && (
               <div className="card" style={{ padding: 36, textAlign: 'center' }}>
                 <p style={{ color: 'var(--ink-soft)', fontSize: 15, fontWeight: 700, marginBottom: 4 }}>No rooms match your search</p>
@@ -303,16 +397,25 @@ export default function SearchRooms() {
               </div>
             )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 18 }}>
-              {rooms.map(room => (
-                <div key={room.id} className="card card-hover" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              {rooms.map((room, index) => (
+                <div key={room.id} className="card card-hover rise-in" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', animationDelay: cardDelay(index) }}>
                   <div style={{ height: 160, background: 'var(--surface-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-                    {room.photoUrl && <img src={room.photoUrl} alt={room.roomName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    {room.photoUrl && (
+                      <button type="button" className="photo-button" onClick={() => openPhoto(room)} aria-label={'View photo of ' + room.roomName}>
+                        <img src={room.photoUrl} alt={room.roomName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      </button>
+                    )}
                     {!room.photoUrl && <BedDouble size={34} color="var(--line-strong)" />}
+                    {roomPhotoUrls(room).length > 1 && (
+                      <span className="photo-count"><Images size={12} /> {roomPhotoUrls(room).length} photos</span>
+                    )}
                     <span className="badge badge-gold" style={{ position: 'absolute', top: 12, left: 12 }}>{genderLabel(room.genderRestriction)}</span>
+                    <span className="badge badge-green" style={{ position: 'absolute', top: 12, right: 12, pointerEvents: 'none' }}><ShieldCheck size={12} /> Verified</span>
                   </div>
                   <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
                     <h3 style={{ fontSize: 16.5, fontWeight: 800, color: 'var(--ink)' }}>{room.propertyName}</h3>
                     <p style={{ fontSize: 13, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={13} /> {room.address}, {room.barangay}</p>
+                    {hasPin(room) && <span className="badge badge-gold" style={{ alignSelf: 'flex-start' }}>{room.distanceKm} km from CIT-U</span>}
                     <p style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{room.roomName} | {roomTypeLabel(room.roomType)} | {room.vacantSlots} of {room.capacity} slots vacant</p>
                     <p style={{ fontSize: 20, fontWeight: 800, color: 'var(--maroon)', marginTop: 4 }}>{formatPeso(room.monthlyRate)} <span style={{ fontSize: 12.5, color: 'var(--text-faint)', fontWeight: 600 }}>/ month</span></p>
                     <p style={{ fontSize: 12.5, color: 'var(--text-faint)' }}>Deposit: {formatPeso(room.securityDeposit)} | Curfew: {room.curfewPolicy || 'None'}</p>
@@ -329,6 +432,7 @@ export default function SearchRooms() {
           </>
         )}
       </div>
+      <PhotoViewer gallery={viewedPhoto} onClose={closePhoto} />
     </>
   );
 }

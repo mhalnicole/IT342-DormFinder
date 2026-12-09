@@ -97,7 +97,7 @@ export default function Navbar() {
             <Building2 size={18} color="var(--gold-light)" />
           </div>
           <span style={{ fontWeight: 800, fontSize: 17, color: 'var(--maroon)', letterSpacing: '-0.02em' }}>DormFinder</span>
-          <span style={{ fontSize: 10.5, fontWeight: 800, padding: '2px 7px', borderRadius: 4, background: 'var(--gold-soft)', color: 'var(--gold-dark)' }}>CIT-U</span>
+          <span className="hidden sm:inline" style={{ fontSize: 10.5, fontWeight: 800, padding: '2px 7px', borderRadius: 4, background: 'var(--gold-soft)', color: 'var(--gold-dark)' }}>CIT-U</span>
         </Link>
 
         {isAuthenticated && (

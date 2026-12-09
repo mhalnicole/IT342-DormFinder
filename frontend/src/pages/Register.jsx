@@ -20,7 +20,7 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault(); setError('');
     if (!formData.firstName||!formData.lastName||!formData.email||!formData.password) { setError('Please fill in all mandatory account fields.'); return; }
-    if (formData.password.length<6) { setError('Password must be at least 6 characters in length.'); return; }
+    if (formData.password.length<8) { setError('Password must be at least 8 characters long.'); return; }
     if (formData.password!==formData.confirmPassword) { setError('Passwords do not match.'); return; }
     if (role==='STUDENT'&&!formData.studentIdNumber) { setError('Student ID Number is required for enrollment validation.'); return; }
     if (role==='LANDLORD'&&!formData.officeAddress) { setError('Boarding house physical address is required.'); return; }
@@ -44,7 +44,7 @@ export default function Register() {
   );
 
   return (
-    <div style={{ minHeight:'calc(100vh - 60px)', background:'var(--page)', display:'flex', alignItems:'center', justifyContent:'center', padding:'36px 16px' }}>
+    <div className="auth-page" style={{ minHeight:'calc(100vh - 63px)', background:'var(--page)', display:'flex', alignItems:'center', justifyContent:'center', padding:'36px 16px' }}>
       <div style={{ width:'100%', maxWidth:580 }}>
 
         <div style={{ textAlign:'center', marginBottom:28 }}>
@@ -52,7 +52,6 @@ export default function Register() {
             <UserPlus size={24} style={{ color:isSt?'var(--maroon)':'var(--gold-dark)' }} />
           </div>
           <h1 style={{ fontSize:26,fontWeight:900,color:'var(--ink)',letterSpacing:'-0.02em',marginBottom:6 }}>Create your account</h1>
-          <p style={{ fontSize:13.5,color:'var(--text-muted)' }}>Join DormFinder to discover or list accredited housing near CIT-U</p>
         </div>
 
         <div className="card" style={{ padding:'32px 30px', background:'var(--white)' }}>
@@ -80,7 +79,7 @@ export default function Register() {
                           : {background:'transparent',color:'var(--text-faint)',border:'none'})
               }}
             >
-              <Building size={16}/> Boarding House Landlord
+              <Building size={16}/> Landlord
             </button>
           </div>
 
@@ -91,7 +90,7 @@ export default function Register() {
           )}
 
           <form onSubmit={handleSubmit}>
-            <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:14 }}>
+            <div className="form-row" style={{ marginBottom:14 }}>
               <div>
                 <Lbl>First Name *</Lbl>
                 <div style={{ position:'relative' }}>
@@ -108,12 +107,12 @@ export default function Register() {
               </div>
             </div>
 
-            <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:14 }}>
+            <div className="form-row" style={{ marginBottom:14 }}>
               <div>
                 <Lbl>Email Address *</Lbl>
                 <div style={{ position:'relative' }}>
                   <Mail size={15} style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',color:'var(--text-faint)',pointerEvents:'none' }}/>
-                  <input type="email" name="email" required value={formData.email} onChange={handle} placeholder="juan@cit.edu" className="text-input text-input-icon" />
+                  <input type="email" name="email" required value={formData.email} onChange={handle} placeholder="Enter email" className="text-input text-input-icon" />
                 </div>
               </div>
               <div>
@@ -125,9 +124,9 @@ export default function Register() {
               </div>
             </div>
 
-            <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:20 }}>
+            <div className="form-row" style={{ marginBottom:20 }}>
               <div>
-                <Lbl>Password * (min 6 chars)</Lbl>
+                <Lbl>Password * (min 8 characters)</Lbl>
                 <div style={{ position:'relative' }}>
                   <Lock size={15} style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',color:'var(--text-faint)',pointerEvents:'none' }}/>
                   <input type="password" name="password" required value={formData.password} onChange={handle} placeholder="••••••••" className="text-input text-input-icon" />
@@ -145,14 +144,14 @@ export default function Register() {
             <div style={{ margin:'22px 0 16px', display:'flex', alignItems:'center', gap:10 }}>
               <div style={{ flex:1, height:1, background:'var(--line)' }} />
               <span style={{ fontSize:10.5, fontWeight:800, color:isSt?'var(--maroon)':'var(--gold-dark)' }}>
-                {isSt ? 'CIT-U Student Enrollment Info' : 'Landlord Accreditation & Office'}
+                {isSt ? 'School Details' : 'Business Details'}
               </span>
               <div style={{ flex:1, height:1, background:'var(--line)' }} />
             </div>
 
             {isSt && (
               <div style={{ marginBottom:20 }}>
-                <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12,marginBottom:12 }}>
+                <div className="form-row form-row-3" style={{ marginBottom:12 }}>
                   <div>
                     <Lbl>Student ID *</Lbl>
                     <div style={{ position:'relative' }}>

@@ -5,9 +5,8 @@ import { Lock, KeyRound, AlertCircle, CheckCircle2, ArrowRight, ArrowLeft, Eye, 
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
-  const initialToken = searchParams.get('token') || '';
+  const token = searchParams.get('token') || '';
 
-  const [token, setToken] = useState(initialToken);
   const [tokenStatus, setTokenStatus] = useState({ checking: false, verified: false, message: '' });
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -19,26 +18,26 @@ export default function ResetPassword() {
 
   useEffect(() => {
     if (!token.trim()) {
-      setTokenStatus({ checking: false, verified: false, message: 'Please provide a valid reset token.' });
+      setTokenStatus({ checking: false, verified: false, message: 'This reset link is incomplete. Please open the link from your email again.' });
       return;
     }
 
     let isMounted = true;
     async function checkToken() {
-      setTokenStatus({ checking: true, verified: false, message: 'Verifying reset token...' });
+      setTokenStatus({ checking: true, verified: false, message: 'Checking your reset link...' });
       try {
         const res = await api.get(`/auth/verify-reset-token?token=${encodeURIComponent(token.trim())}`);
         if (isMounted) {
           if (res && res.success) {
-            setTokenStatus({ checking: false, verified: true, message: 'Token verified and ready for password reset.' });
+            setTokenStatus({ checking: false, verified: true, message: 'Reset link verified.' });
             setError('');
           } else {
-            setTokenStatus({ checking: false, verified: false, message: res.message || 'Token is invalid or expired.' });
+            setTokenStatus({ checking: false, verified: false, message: 'This reset link is invalid, expired, or already used.' });
           }
         }
       } catch (err) {
         if (isMounted) {
-          setTokenStatus({ checking: false, verified: false, message: err.message || 'Token is invalid, expired, or already used.' });
+          setTokenStatus({ checking: false, verified: false, message: 'This reset link is invalid, expired, or already used.' });
         }
       }
     }
@@ -52,7 +51,7 @@ export default function ResetPassword() {
     setError('');
 
     if (!token.trim()) {
-      setError('A valid reset token is required.');
+      setError('This reset link is incomplete. Please open the link from your email again.');
       return;
     }
 
@@ -82,7 +81,7 @@ export default function ResetPassword() {
         throw new Error((response && response.message) || 'Password reset failed.');
       }
     } catch (err) {
-      setError(err.message || 'Failed to reset password. The token may have expired or been used.');
+      setError(err.message || 'Failed to reset password. The reset link may have expired or been used.');
     } finally {
       setLoading(false);
     }
@@ -92,7 +91,7 @@ export default function ResetPassword() {
   const isMatching = newPassword && confirmPassword && newPassword === confirmPassword;
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
+    <div className="auth-page" style={{ minHeight: 'calc(100vh - 63px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', background: 'var(--page)' }}>
       <div style={{ width: '100%', maxWidth: 440 }}>
         <div style={{ marginBottom: 24 }}>
           <Link
@@ -126,32 +125,18 @@ export default function ResetPassword() {
 
         <div className="card" style={{ padding: '28px 26px', background: 'var(--white)' }}>
           <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: 18 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)' }}>
-                  Reset Token
-                </label>
-                {tokenStatus.verified && (
-                  <span style={{ fontSize: 11, color: 'var(--maroon)', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
-                    <ShieldCheck size={13} /> Token Verified
-                  </span>
-                )}
+            {tokenStatus.checking && (
+              <p className="link-status">{tokenStatus.message}</p>
+            )}
+            {tokenStatus.verified && (
+              <p className="link-status link-status-good"><ShieldCheck size={15} /> {tokenStatus.message}</p>
+            )}
+            {!tokenStatus.checking && !tokenStatus.verified && (
+              <div className="link-status link-status-bad">
+                <span>{tokenStatus.message}</span>
+                <Link to="/forgot-password" className="btn-primary" style={{ padding: '8px 16px', fontSize: 13, textDecoration: 'none', display: 'inline-block', whiteSpace: 'nowrap' }}>Request a new link</Link>
               </div>
-              <input
-                type="text"
-                required
-                value={token}
-                onChange={e => setToken(e.target.value)}
-                placeholder="Paste token or enter reset code"
-                className="text-input font-mono"
-                style={{ fontSize: 12.5 }}
-              />
-              {!tokenStatus.verified && tokenStatus.message && (
-                <p style={{ fontSize: 11.5, color: tokenStatus.checking ? 'var(--text-muted)' : 'var(--danger)', marginTop: 5 }}>
-                  {tokenStatus.message}
-                </p>
-              )}
-            </div>
+            )}
 
             <div style={{ marginBottom: 18 }}>
               <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
@@ -171,7 +156,8 @@ export default function ResetPassword() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--text-faint)', cursor: 'pointer' }}
+                  style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', padding: 8, display: 'flex', background: 'none', border: 'none', color: 'var(--text-faint)', cursor: 'pointer' }}
+                  aria-label="Show or hide password"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>

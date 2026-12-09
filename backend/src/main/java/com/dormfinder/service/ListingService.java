@@ -6,15 +6,20 @@ import org.springframework.security.access.AccessDeniedException;
 import com.dormfinder.dto.PropertyDTO;
 import com.dormfinder.dto.PropertyRequest;
 import com.dormfinder.dto.RoomDTO;
+import com.dormfinder.dto.RoomPhotoDTO;
 import com.dormfinder.dto.RoomRequest;
 import com.dormfinder.entity.AppointmentStatus;
+import com.dormfinder.entity.LandlordProfile;
 import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.Property;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.RoomListing;
+import com.dormfinder.entity.RoomPhoto;
 import com.dormfinder.entity.RoomStatus;
 import com.dormfinder.entity.RoomType;
 import com.dormfinder.entity.User;
+import com.dormfinder.entity.VerificationStatus;
+import com.dormfinder.repository.LandlordProfileRepository;
 import com.dormfinder.repository.PropertyRepository;
 import com.dormfinder.repository.RoomListingRepository;
 import com.dormfinder.repository.UserRepository;
@@ -33,6 +38,10 @@ import java.util.List;
 public class ListingService {
 
     private static final long MAX_PHOTO_BYTES = 5L * 1024 * 1024;
+    public static final int MAX_PHOTOS_PER_ROOM = 6;
+    public static final double CAMPUS_LATITUDE = 10.2958;
+    public static final double CAMPUS_LONGITUDE = 123.8804;
+    private static final double EARTH_RADIUS_KM = 6371.0;
 
     @Autowired
     private UserRepository userRepository;
@@ -49,6 +58,9 @@ public class ListingService {
     @Autowired
     private CloudinaryService cloudinaryService;
 
+    @Autowired
+    private LandlordProfileRepository landlordProfileRepository;
+
     @Transactional(readOnly = true)
     public List<PropertyDTO> getMyProperties(String email) {
         User landlord = findLandlord(email);
@@ -64,6 +76,7 @@ public class ListingService {
         User landlord = findLandlord(email);
         Property property = new Property();
         property.setLandlord(landlord);
+        property.setVerificationStatus(VerificationStatus.PENDING);
         copyPropertyFields(request, property);
         Property saved = propertyRepository.save(property);
         return toPropertyDTO(saved);
@@ -74,8 +87,72 @@ public class ListingService {
         User landlord = findLandlord(email);
         Property property = findOwnedProperty(landlord, propertyId);
         copyPropertyFields(request, property);
+        sendBackForReview(property);
         Property saved = propertyRepository.save(property);
         return toPropertyDTO(saved);
+    }
+
+    @Transactional
+    public PropertyDTO uploadPermitPhoto(String email, Long propertyId, MultipartFile file) {
+        User landlord = findLandlord(email);
+        Property property = findOwnedProperty(landlord, propertyId);
+        checkPhotoFile(file);
+
+        String photoUrl = cloudinaryService.uploadImage(file);
+        property.setPermitPhotoUrl(photoUrl);
+        sendBackForReview(property);
+        Property saved = propertyRepository.save(property);
+        return toPropertyDTO(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PropertyDTO> getPropertiesForReview(VerificationStatus status) {
+        List<PropertyDTO> result = new ArrayList<>();
+        for (Property property : propertyRepository.findByVerificationStatusOrderByCreatedAtAsc(status)) {
+            result.add(toPropertyDTO(property));
+        }
+        return result;
+    }
+
+    @Transactional
+    public PropertyDTO reviewProperty(Long propertyId, VerificationStatus decision, String note) {
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Property not found."));
+        String reason = cleanText(note);
+
+        if (decision == VerificationStatus.PENDING) {
+            throw new IllegalArgumentException("Please choose Approve, Reject or Request Resubmission.");
+        }
+        if (decision == VerificationStatus.APPROVED && property.getPermitPhotoUrl() == null) {
+            throw new IllegalArgumentException("This place has no permit document yet. Request a resubmission instead.");
+        }
+        if (decision != VerificationStatus.APPROVED && reason.isEmpty()) {
+            throw new IllegalArgumentException("Please write a reason so the landlord knows what to fix.");
+        }
+
+        property.setVerificationStatus(decision);
+        property.setVerificationNote(reason);
+        Property saved = propertyRepository.save(property);
+
+        if (decision == VerificationStatus.APPROVED) {
+            markLandlordVerified(property.getLandlord());
+        }
+        return toPropertyDTO(saved);
+    }
+
+    private void sendBackForReview(Property property) {
+        VerificationStatus status = property.getVerificationStatus();
+        if (status == VerificationStatus.REJECTED || status == VerificationStatus.NEEDS_RESUBMISSION) {
+            property.setVerificationStatus(VerificationStatus.PENDING);
+        }
+    }
+
+    private void markLandlordVerified(User landlord) {
+        LandlordProfile profile = landlord.getLandlordProfile();
+        if (profile != null) {
+            profile.setVerificationStatus("VERIFIED");
+            landlordProfileRepository.save(profile);
+        }
     }
 
     @Transactional
@@ -145,6 +222,10 @@ public class ListingService {
         for (RoomListing room : roomListingRepository.findByStatus(RoomStatus.AVAILABLE)) {
             Property property = room.getProperty();
 
+            if (!property.isApproved()) {
+                continue;
+            }
+
             if (keyword != null && !keyword.trim().isEmpty()) {
                 String word = keyword.trim().toLowerCase();
                 boolean matches = property.getName().toLowerCase().contains(word)
@@ -184,6 +265,8 @@ public class ListingService {
 
         if ("priceHigh".equals(sort)) {
             result.sort(Comparator.comparing(RoomDTO::getMonthlyRate).reversed());
+        } else if ("nearest".equals(sort)) {
+            result.sort(Comparator.comparing(RoomDTO::getDistanceKm, Comparator.nullsLast(Comparator.naturalOrder())));
         } else {
             result.sort(Comparator.comparing(RoomDTO::getMonthlyRate));
         }
@@ -195,6 +278,9 @@ public class ListingService {
     public RoomDTO getRoomDetails(Long roomId) {
         RoomListing room = roomListingRepository.findById(roomId)
                 .orElseThrow(() -> new ResourceNotFoundException("Room listing not found."));
+        if (!room.getProperty().isApproved()) {
+            throw new ResourceNotFoundException("Room listing not found.");
+        }
         return toRoomDTO(room);
     }
 
@@ -202,12 +288,63 @@ public class ListingService {
     public RoomDTO uploadRoomPhoto(String email, Long roomId, MultipartFile file) {
         User landlord = findLandlord(email);
         RoomListing room = findOwnedRoom(landlord, roomId);
+        if (room.getPhotos().size() >= MAX_PHOTOS_PER_ROOM) {
+            throw new IllegalArgumentException("A room can have up to " + MAX_PHOTOS_PER_ROOM + " photos. Delete one first.");
+        }
         checkPhotoFile(file);
 
         String photoUrl = cloudinaryService.uploadImage(file);
-        room.setPhotoUrl(photoUrl);
+        RoomPhoto photo = new RoomPhoto(room, photoUrl, room.getPhotos().size());
+        room.getPhotos().add(photo);
+        updateCoverPhoto(room);
         RoomListing saved = roomListingRepository.save(room);
         return toRoomDTO(saved);
+    }
+
+    @Transactional
+    public RoomDTO deleteRoomPhoto(String email, Long roomId, Long photoId) {
+        User landlord = findLandlord(email);
+        RoomListing room = findOwnedRoom(landlord, roomId);
+        RoomPhoto photo = findPhoto(room, photoId);
+
+        room.getPhotos().remove(photo);
+        updateCoverPhoto(room);
+        RoomListing saved = roomListingRepository.save(room);
+        return toRoomDTO(saved);
+    }
+
+    @Transactional
+    public RoomDTO setCoverPhoto(String email, Long roomId, Long photoId) {
+        User landlord = findLandlord(email);
+        RoomListing room = findOwnedRoom(landlord, roomId);
+        RoomPhoto photo = findPhoto(room, photoId);
+
+        room.getPhotos().remove(photo);
+        room.getPhotos().add(0, photo);
+        updateCoverPhoto(room);
+        RoomListing saved = roomListingRepository.save(room);
+        return toRoomDTO(saved);
+    }
+
+    private RoomPhoto findPhoto(RoomListing room, Long photoId) {
+        for (RoomPhoto photo : room.getPhotos()) {
+            if (photo.getId().equals(photoId)) {
+                return photo;
+            }
+        }
+        throw new ResourceNotFoundException("Photo not found.");
+    }
+
+    private void updateCoverPhoto(RoomListing room) {
+        List<RoomPhoto> photos = room.getPhotos();
+        for (int i = 0; i < photos.size(); i++) {
+            photos.get(i).setPosition(i);
+        }
+        if (photos.isEmpty()) {
+            room.setPhotoUrl(null);
+        } else {
+            room.setPhotoUrl(photos.get(0).getUrl());
+        }
     }
 
     private void checkPhotoFile(MultipartFile file) {
@@ -275,6 +412,29 @@ public class ListingService {
         property.setGenderRestriction(request.getGenderRestriction());
         property.setCurfewPolicy(cleanText(request.getCurfewPolicy()));
         property.setHouseRules(cleanText(request.getHouseRules()));
+        checkMapPin(request.getLatitude(), request.getLongitude());
+        property.setLatitude(request.getLatitude());
+        property.setLongitude(request.getLongitude());
+    }
+
+    private void checkMapPin(Double latitude, Double longitude) {
+        if (latitude == null && longitude == null) {
+            return;
+        }
+        if (latitude == null || longitude == null) {
+            throw new IllegalArgumentException("Please set both latitude and longitude, or remove the map pin.");
+        }
+    }
+
+    public static double distanceToCampusKm(double latitude, double longitude) {
+        double latitudeDiff = Math.toRadians(latitude - CAMPUS_LATITUDE);
+        double longitudeDiff = Math.toRadians(longitude - CAMPUS_LONGITUDE);
+        double a = Math.sin(latitudeDiff / 2) * Math.sin(latitudeDiff / 2)
+                + Math.cos(Math.toRadians(CAMPUS_LATITUDE)) * Math.cos(Math.toRadians(latitude))
+                * Math.sin(longitudeDiff / 2) * Math.sin(longitudeDiff / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        double km = EARTH_RADIUS_KM * c;
+        return Math.round(km * 10) / 10.0;
     }
 
     private void copyRoomFields(RoomRequest request, RoomListing room) {
@@ -308,6 +468,18 @@ public class ListingService {
         dto.setGenderRestriction(property.getGenderRestriction());
         dto.setCurfewPolicy(property.getCurfewPolicy());
         dto.setHouseRules(property.getHouseRules());
+        dto.setLatitude(property.getLatitude());
+        dto.setLongitude(property.getLongitude());
+        dto.setVerificationStatus(property.getVerificationStatus());
+        dto.setVerificationNote(property.getVerificationNote());
+        dto.setPermitPhotoUrl(property.getPermitPhotoUrl());
+
+        User landlord = property.getLandlord();
+        dto.setLandlordName(landlord.getFirstName() + " " + landlord.getLastName());
+        dto.setLandlordEmail(landlord.getEmail());
+        if (landlord.getLandlordProfile() != null) {
+            dto.setBusinessPermitNo(landlord.getLandlordProfile().getBusinessPermitNo());
+        }
 
         List<RoomDTO> rooms = new ArrayList<>();
         for (RoomListing room : property.getRooms()) {
@@ -346,6 +518,16 @@ public class ListingService {
         dto.setLandlordName(landlord.getFirstName() + " " + landlord.getLastName());
         dto.setLandlordPhone(landlord.getPhoneNumber());
         dto.setPhotoUrl(room.getPhotoUrl());
+        List<RoomPhotoDTO> photos = new ArrayList<>();
+        for (RoomPhoto photo : room.getPhotos()) {
+            photos.add(new RoomPhotoDTO(photo.getId(), photo.getUrl()));
+        }
+        dto.setPhotos(photos);
+        dto.setLatitude(property.getLatitude());
+        dto.setLongitude(property.getLongitude());
+        if (property.getLatitude() != null && property.getLongitude() != null) {
+            dto.setDistanceKm(distanceToCampusKm(property.getLatitude(), property.getLongitude()));
+        }
         return dto;
     }
 }

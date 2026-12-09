@@ -150,7 +150,7 @@ export default function UserProfile() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ minHeight: 'calc(100vh - 63px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div className="w-10 h-10 border-4 border-[#7a1f2b] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
@@ -177,7 +177,7 @@ export default function UserProfile() {
                 : { background: 'transparent', color: 'var(--text-faint)', border: 'none' })
             }}
           >
-            <User size={15} /> Profile Information
+            <User size={15} /> Profile
           </button>
           <button
             type="button"
@@ -190,7 +190,7 @@ export default function UserProfile() {
                 : { background: 'transparent', color: 'var(--text-faint)', border: 'none' })
             }}
           >
-            <KeyRound size={15} /> Security &amp; Password
+            <KeyRound size={15} /> Password
           </button>
         </div>
 
@@ -198,10 +198,10 @@ export default function UserProfile() {
           <div className="card" style={{ padding: '32px 30px', background: 'var(--white)' }}>
             <div style={{ marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--ink)', marginBottom: 4 }}>
-                Personal Details &amp; Credentials
+                Personal Details
               </h2>
               <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                Update your personal details, contact number, and academic or business attributes.
+                Update your name, contact number and other details.
               </p>
             </div>
 
@@ -251,7 +251,7 @@ export default function UserProfile() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
-                    Email Address (Primary Identity)
+                    Email Address
                   </label>
                   <input
                     type="email"
@@ -283,7 +283,7 @@ export default function UserProfile() {
               {user?.role === 'STUDENT' && (
                 <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
                   <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink)', marginBottom: 16 }}>
-                    Academic Enrollment Attributes
+                    School Details
                   </h3>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
                     <div>
@@ -349,7 +349,7 @@ export default function UserProfile() {
               {user?.role === 'LANDLORD' && (
                 <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
                   <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink)', marginBottom: 16 }}>
-                    Boarding House Business Accreditation
+                    Business Details
                   </h3>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
                     <div>
@@ -402,7 +402,7 @@ export default function UserProfile() {
                 Change Account Password
               </h2>
               <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                Verify your current password and specify a new secure password. Your old password stops working right away and you will be asked to sign in again.
+                Enter your current password, then choose a new one. You will be asked to sign in again after changing it.
               </p>
             </div>
 

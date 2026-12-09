@@ -81,12 +81,12 @@ public class PasswordResetService {
         String token = request.getToken().trim();
 
         PasswordResetToken resetToken = passwordResetTokenRepository.findByTokenAndUsedFalse(token)
-                .orElseThrow(() -> new IllegalArgumentException("The password reset token is invalid or has already been used."));
+                .orElseThrow(() -> new IllegalArgumentException("This reset link is invalid or has already been used. Please request a new one."));
 
         if (resetToken.isExpired()) {
             resetToken.setUsed(true);
             passwordResetTokenRepository.save(resetToken);
-            throw new IllegalArgumentException("The password reset token has expired. Please request a new password reset link.");
+            throw new IllegalArgumentException("This reset link has expired. Please request a new one.");
         }
 
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {

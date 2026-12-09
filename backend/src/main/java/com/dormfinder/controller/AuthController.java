@@ -68,7 +68,7 @@ public class AuthController {
         if (valid) {
             return ResponseEntity.ok(ApiResponse.success("Token is valid and active.", true));
         } else {
-            return new ResponseEntity<>(ApiResponse.error("Reset token is invalid, expired, or has already been used."), HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(ApiResponse.error("This reset link is invalid, expired, or already used."), HttpStatus.BAD_REQUEST);
         }
     }
 
