@@ -23,7 +23,7 @@ export default function Unauthorized() {
           Access Restricted
         </h1>
         <p style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.65, marginBottom: 28 }}>
-          You do not possess the required user role authorization to access this protected application resource.
+          Your account does not have access to this page.
         </p>
 
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>

@@ -52,7 +52,6 @@ export default function Register() {
             <UserPlus size={24} style={{ color:isSt?'var(--maroon)':'var(--gold-dark)' }} />
           </div>
           <h1 style={{ fontSize:26,fontWeight:900,color:'var(--ink)',letterSpacing:'-0.02em',marginBottom:6 }}>Create your account</h1>
-          <p style={{ fontSize:13.5,color:'var(--text-muted)' }}>Join DormFinder to discover or list accredited housing near CIT-U</p>
         </div>
 
         <div className="card" style={{ padding:'32px 30px', background:'var(--white)' }}>

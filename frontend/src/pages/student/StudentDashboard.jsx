@@ -297,8 +297,7 @@ export default function StudentDashboard() {
 
             <div className="card" style={{ padding: '24px 26px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
               <div>
-                <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)', marginBottom: 4 }}>Room viewing appointments</h2>
-                <p style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>See the status of your requests or cancel one you no longer need.</p>
+                <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Room viewing appointments</h2>
               </div>
               <Link to="/student/appointments" className="btn-primary" style={{ padding: '10px 20px', fontSize: 13.5, textDecoration: 'none', display: 'inline-block' }}>
                 View My Viewings
@@ -317,7 +316,6 @@ export default function StudentDashboard() {
                   </div>
                   <div>
                     <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Student Profile</h2>
-                    <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>View and modify enrollment data</p>
                   </div>
                 </div>
 
@@ -467,7 +465,6 @@ export default function StudentDashboard() {
                 </div>
                 <div>
                   <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Change Password</h2>
-                  <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>Update account access password</p>
                 </div>
               </div>
 

@@ -64,7 +64,7 @@ export default function MyAppointments() {
 
   return (
     <>
-      <PageHero title="My viewings" subtitle="Track your room viewing requests and their status.">
+      <PageHero title="My viewings">
         <Link to="/student/search" className="btn-gold" style={{ padding: '10px 20px', fontSize: 13.5, textDecoration: 'none', display: 'inline-block' }}>Find a Room</Link>
       </PageHero>
       <div style={pageStyle}>

@@ -277,7 +277,6 @@ export default function LandlordDashboard() {
                   </div>
                   <div>
                     <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Landlord Credentials</h2>
-                    <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>Office location and permit details</p>
                   </div>
                 </div>
 
@@ -399,7 +398,6 @@ export default function LandlordDashboard() {
                 </div>
                 <div>
                   <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Change Password</h2>
-                  <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>Update account access password</p>
                 </div>
               </div>
 

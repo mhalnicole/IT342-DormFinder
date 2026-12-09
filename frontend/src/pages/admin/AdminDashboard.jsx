@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import { Users, GraduationCap, Building, Database, RefreshCw, CheckCircle, XCircle, Search } from 'lucide-react';
+import { Users, GraduationCap, Building, Shield, RefreshCw, CheckCircle, XCircle, Search } from 'lucide-react';
 import PageHero from '../../components/PageHero';
 import Pagination from '../../components/Pagination';
 
@@ -13,7 +13,7 @@ const StatCard = ({ icon, label, value, sub, subColor, iconBg, iconColor }) => (
     <div>
       <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 3 }}>{label}</span>
       <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--ink)', lineHeight: 1 }}>{value}</div>
-      <span style={{ fontSize: 11.5, color: subColor || 'var(--text-muted)', marginTop: 3, display: 'block', fontWeight: 600 }}>{sub}</span>
+      {sub && <span style={{ fontSize: 11.5, color: subColor || 'var(--text-muted)', marginTop: 3, display: 'block', fontWeight: 600 }}>{sub}</span>}
     </div>
   </div>
 );
@@ -102,9 +102,9 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <PageHero title="Housing administration" subtitle="Manage student, landlord and admin accounts.">
+      <PageHero title="Housing administration">
         <button onClick={load} className="btn-gold" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', fontSize: 13.5 }}>
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''}/> Refresh Records
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''}/> Refresh
         </button>
       </PageHero>
 
@@ -127,36 +127,29 @@ export default function AdminDashboard() {
             icon={<Users size={22}/>}
             iconBg="var(--info-soft)"
             iconColor="var(--info)"
-            label="Total User Accounts"
+            label="All Accounts"
             value={metrics.totalUsers}
-            sub="Database persistent"
           />
           <StatCard
             icon={<GraduationCap size={22}/>}
             iconBg="var(--maroon-soft)"
             iconColor="var(--maroon)"
-            label="Student Accounts"
+            label="Students"
             value={metrics.totalStudents}
-            sub="Role: STUDENT"
-            subColor="var(--maroon)"
           />
           <StatCard
             icon={<Building size={22}/>}
             iconBg="var(--gold-soft)"
             iconColor="var(--gold-dark)"
-            label="Landlord Accounts"
+            label="Landlords"
             value={metrics.totalLandlords}
-            sub="Role: LANDLORD"
-            subColor="var(--gold-dark)"
           />
           <StatCard
-            icon={<Database size={22}/>}
-            iconBg="var(--maroon-soft)"
-            iconColor="var(--maroon)"
-            label="Database Link"
-            value="MariaDB 10.4"
-            sub="localhost:3306"
-            subColor="var(--maroon)"
+            icon={<Shield size={22}/>}
+            iconBg="var(--info-soft)"
+            iconColor="var(--info)"
+            label="Admins"
+            value={metrics.totalUsers - metrics.totalStudents - metrics.totalLandlords}
           />
         </div>
 
@@ -164,8 +157,7 @@ export default function AdminDashboard() {
         
           <div style={{ padding: '20px 26px', borderBottom: '1px solid var(--line)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
             <div>
-              <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)', marginBottom: 2 }}>User Accounts Governance</h2>
-              <p style={{ fontSize: 12, color: 'var(--text-faint)' }}>Live persistent directory of all registered accounts stored in MariaDB</p>
+              <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>User accounts</h2>
             </div>
             <div style={{ position: 'relative', width: 280 }}>
               <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)', pointerEvents: 'none' }}/>
