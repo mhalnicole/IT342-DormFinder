@@ -59,6 +59,17 @@ export function verificationPillClass(status) {
   return 'badge badge-gold';
 }
 
+export function roomPhotoUrls(room) {
+  const urls = [];
+  for (const photo of room.photos || []) {
+    urls.push(photo.url);
+  }
+  if (urls.length === 0 && room.photoUrl) {
+    urls.push(room.photoUrl);
+  }
+  return urls;
+}
+
 export function formatPeso(amount) {
   return 'PHP ' + Number(amount).toLocaleString('en-PH', { minimumFractionDigits: 2 });
 }

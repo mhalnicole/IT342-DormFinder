@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, MapPin, BedDouble, X, ShieldCheck, Map as MapIcon } from 'lucide-react';
+import { Search, MapPin, BedDouble, X, ShieldCheck, Images, Map as MapIcon } from 'lucide-react';
 import { api } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import PageHero from '../../components/PageHero';
@@ -8,7 +8,7 @@ import PropertyMap from '../../components/PropertyMap';
 import PhotoViewer from '../../components/PhotoViewer';
 import {
   ROOM_TYPES, GENDERS,
-  roomTypeLabel, genderLabel, formatPeso, amenityList,
+  roomTypeLabel, genderLabel, formatPeso, amenityList, roomPhotoUrls,
   pageStyle, labelStyle, errorStyle, successStyle, smallButtonStyle,
 } from '../../utils/labels';
 
@@ -82,7 +82,7 @@ export default function SearchRooms() {
   }, [selectedRoom]);
 
   function openPhoto(room) {
-    setViewedPhoto({ url: room.photoUrl, title: room.propertyName + ' | ' + room.roomName });
+    setViewedPhoto({ photos: roomPhotoUrls(room), startIndex: 0, title: room.propertyName + ' | ' + room.roomName });
   }
 
   function closePhoto() {
@@ -406,6 +406,9 @@ export default function SearchRooms() {
                       </button>
                     )}
                     {!room.photoUrl && <BedDouble size={34} color="var(--line-strong)" />}
+                    {roomPhotoUrls(room).length > 1 && (
+                      <span className="photo-count"><Images size={12} /> {roomPhotoUrls(room).length} photos</span>
+                    )}
                     <span className="badge badge-gold" style={{ position: 'absolute', top: 12, left: 12 }}>{genderLabel(room.genderRestriction)}</span>
                     <span className="badge badge-green" style={{ position: 'absolute', top: 12, right: 12, pointerEvents: 'none' }}><ShieldCheck size={12} /> Verified</span>
                   </div>
@@ -429,7 +432,7 @@ export default function SearchRooms() {
           </>
         )}
       </div>
-      <PhotoViewer photo={viewedPhoto} onClose={closePhoto} />
+      <PhotoViewer gallery={viewedPhoto} onClose={closePhoto} />
     </>
   );
 }

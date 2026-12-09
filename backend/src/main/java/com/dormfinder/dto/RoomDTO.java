@@ -4,6 +4,8 @@ import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.RoomStatus;
 import com.dormfinder.entity.RoomType;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RoomDTO {
 
@@ -55,6 +57,8 @@ public class RoomDTO {
 
     private String photoUrl;
 
+    private List<RoomPhotoDTO> photos = new ArrayList<>();
+
     private Double latitude;
 
     private Double longitude;
@@ -65,6 +69,9 @@ public class RoomDTO {
 
     public String getPhotoUrl() { return photoUrl; }
     public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+
+    public List<RoomPhotoDTO> getPhotos() { return photos; }
+    public void setPhotos(List<RoomPhotoDTO> photos) { this.photos = photos; }
 
     public Double getLatitude() { return latitude; }
     public void setLatitude(Double latitude) { this.latitude = latitude; }

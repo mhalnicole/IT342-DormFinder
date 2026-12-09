@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus, MapPin, FileCheck, Eye } from 'lucide-react';
+import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus, MapPin, FileCheck, Eye, Star, X } from 'lucide-react';
 import { api } from '../../services/api';
 import PageHero from '../../components/PageHero';
 import PropertyMap from '../../components/PropertyMap';
@@ -7,7 +7,7 @@ import PhotoViewer from '../../components/PhotoViewer';
 import {
   ROOM_TYPES, GENDERS, ROOM_STATUSES, CLASSIFICATIONS,
   roomTypeLabel, genderLabel, roomStatusLabel, statusPillClass, formatPeso, amenityList,
-  verificationLabel, verificationPillClass,
+  verificationLabel, verificationPillClass, roomPhotoUrls,
   pageStyle, labelStyle, errorStyle, successStyle, smallButtonStyle, dangerButtonStyle,
 } from '../../utils/labels';
 
@@ -55,8 +55,8 @@ export default function MyListings() {
   const [uploadingRoomId, setUploadingRoomId] = useState(null);
   const [uploadingPermitId, setUploadingPermitId] = useState(null);
 
-  function openPhoto(property, room) {
-    setViewedPhoto({ url: room.photoUrl, title: property.name + ' | ' + room.roomName });
+  function openPhoto(property, room, startIndex) {
+    setViewedPhoto({ photos: roomPhotoUrls(room), startIndex: startIndex, title: property.name + ' | ' + room.roomName });
   }
 
   function closePhoto() {
@@ -354,17 +354,41 @@ export default function MyListings() {
   }
 
   function openPermit(property) {
-    setViewedPhoto({ url: property.permitPhotoUrl, title: property.name + ' | Permit document' });
+    setViewedPhoto({ photos: [property.permitPhotoUrl], startIndex: 0, title: property.name + ' | Permit document' });
   }
 
   function photoButtonLabel(room) {
     if (uploadingRoomId === room.id) {
       return 'Uploading...';
     }
-    if (room.photoUrl) {
-      return 'Change Photo';
+    if (room.photos.length >= 6) {
+      return '6 of 6 photos';
     }
     return 'Add Photo';
+  }
+
+  async function handleSetCover(room, photo) {
+    try {
+      await api.patch('/landlord/rooms/' + room.id + '/photos/' + photo.id + '/cover');
+      showMessage('Cover photo updated for ' + room.roomName + '.');
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function handleDeletePhoto(room, photo) {
+    const ok = window.confirm('Delete this photo of ' + room.roomName + '?');
+    if (!ok) {
+      return;
+    }
+    try {
+      await api.delete('/landlord/rooms/' + room.id + '/photos/' + photo.id);
+      showMessage('Photo deleted.');
+      loadProperties();
+    } catch (err) {
+      showError(err.message);
+    }
   }
 
   async function handleDeleteRoom(room) {
@@ -565,11 +589,6 @@ export default function MyListings() {
               {property.rooms.map(room => (
                 <div key={room.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '12px 14px', borderRadius: 10, background: 'var(--page)', border: '1px solid var(--surface-soft)', marginBottom: 8 }}>
                   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                    {room.photoUrl && (
-                      <button type="button" className="photo-button" style={{ width: 64, height: 64, borderRadius: 8, flexShrink: 0 }} onClick={() => openPhoto(property, room)} aria-label={'View photo of ' + room.roomName}>
-                        <img src={room.photoUrl} alt={room.roomName} style={{ width: 64, height: 64, objectFit: 'cover' }} />
-                      </button>
-                    )}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <BedDouble size={15} style={{ color: 'var(--maroon)' }} />
@@ -585,7 +604,7 @@ export default function MyListings() {
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <label style={{ ...smallButtonStyle, cursor: 'pointer' }}>
                       <ImagePlus size={12} /> {photoButtonLabel(room)}
-                      <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} disabled={uploadingRoomId !== null} onChange={e => handlePhotoChange(room, e)} />
+                      <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} disabled={uploadingRoomId !== null || room.photos.length >= 6} onChange={e => handlePhotoChange(room, e)} />
                     </label>
                     <select className="text-input" style={{ width: 170, padding: '6px 10px', fontSize: 12 }} value={room.status} onChange={e => handleStatusChange(room, e.target.value)}>
                       {ROOM_STATUSES.map(s => <option key={s} value={s}>{roomStatusLabel(s)}</option>)}
@@ -593,13 +612,31 @@ export default function MyListings() {
                     <button style={smallButtonStyle} onClick={() => startEditRoom(property.id, room)} aria-label="Edit room"><Pencil size={12} /></button>
                     <button style={dangerButtonStyle} onClick={() => handleDeleteRoom(room)} aria-label="Delete room"><Trash2 size={12} /></button>
                   </div>
+                  {room.photos.length > 0 && (
+                    <div className="photo-strip">
+                      {room.photos.map((photo, position) => (
+                        <div key={photo.id} className="strip-photo">
+                          <button type="button" className="photo-button" onClick={() => openPhoto(property, room, position)} aria-label={'View photo ' + (position + 1) + ' of ' + room.roomName}>
+                            <img src={photo.url} alt={room.roomName + ' photo ' + (position + 1)} />
+                          </button>
+                          {position === 0 && <span className="strip-cover">Cover</span>}
+                          <div className="strip-actions">
+                            {position > 0 && (
+                              <button type="button" onClick={() => handleSetCover(room, photo)} aria-label="Make this the cover photo" title="Make cover"><Star size={12} /></button>
+                            )}
+                            <button type="button" onClick={() => handleDeletePhoto(room, photo)} aria-label="Delete this photo" title="Delete photo"><X size={12} /></button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           </div>
         ))}
       </div>
-      <PhotoViewer photo={viewedPhoto} onClose={closePhoto} />
+      <PhotoViewer gallery={viewedPhoto} onClose={closePhoto} />
     </>
   );
 }

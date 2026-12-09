@@ -415,6 +415,152 @@ input[type="radio"] {
   background: rgba(255, 255, 255, 0.25);
 }
 
+.viewer-thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.viewer-thumb {
+  width: 64px;
+  height: 46px;
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: none;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.viewer-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.viewer-thumb:hover {
+  opacity: 0.85;
+}
+
+.viewer-thumb-active {
+  opacity: 1;
+  border-color: var(--gold);
+}
+
+.viewer-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.viewer-arrow:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.viewer-arrow-left { left: 20px; }
+.viewer-arrow-right { right: 20px; }
+
+.photo-viewer-frame > img {
+  animation: fade-in 0.25s ease-out;
+}
+
+.photo-count {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(30, 12, 15, 0.7);
+  color: var(--white);
+  font-size: 11.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.photo-strip {
+  flex-basis: 100%;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.strip-photo {
+  position: relative;
+  width: 76px;
+  height: 58px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.strip-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.strip-cover {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.strip-actions {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
+  gap: 3px;
+}
+
+.strip-actions button {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(30, 12, 15, 0.72);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.strip-actions button:hover {
+  background: var(--maroon);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo-viewer-frame {
     animation-name: fade-in;

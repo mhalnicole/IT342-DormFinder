@@ -70,13 +70,13 @@ This repository contains the integrated implementation of **Project Increment 1 
    - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024, partial: booked slots are not yet hidden in the picker).
 4. **Dashboards:** The student and landlord dashboards show real counts (properties, rooms, pending and active viewing requests) and link to the new pages.
 
-Not included in Increment 3: room photos and maps. Both were added later (see Project Hardening and Maps below). Photo ordering (FR-012) is still planned.
+Not included in Increment 3: room photos and maps. Both were added later (see Project Hardening and Maps below).
 
 ### Project Hardening
 1. **Error responses:** Every API error returns the same JSON shape (`success`, `message`) with the right status code: 400 for bad input, 401 for a missing or expired login, 403 for the wrong role, 404 for a missing record or another user's record, 409 for duplicates and conflicts, 503 when an outside service is down, and 500 with a general message (no stack traces).
 2. **Pagination:** Room search and the admin user list return one page at a time (`page`, `size`, `totalElements`, `totalPages`). The pages show Previous and Next buttons.
 3. **Data safety:** A room or property with pending or confirmed viewings cannot be deleted (409). Save, confirm, decline, cancel and upload buttons are disabled while a request is running, so a double click does not send it twice.
-4. **Room photos (Cloudinary, FR-009, one photo per room):** Landlords upload a JPG, PNG or WEBP photo up to 5 MB from My Listings. The photo is shown on the room card in search.
+4. **Room photo gallery (Cloudinary, FR-009, FR-012):** Landlords upload up to 6 JPG, PNG or WEBP photos per room (5 MB each) from My Listings. The first photo is the cover shown on the room card. Landlords can make any photo the cover or delete it. Students click the card photo to open a gallery with arrows, thumbnails and keyboard support.
 5. **Outside services:** Gmail SMTP and Cloudinary both use connect and read timeouts. If either one is down or not set up, the app does not crash. The user sees a clear message and the backend logs the cause.
 
 ### Maps and Distance to CIT-U (FR-015 to FR-017)
@@ -211,7 +211,7 @@ cd backend
 # Linux / macOS:
 ./mvnw test
 ```
-Expected result: `Tests run: 62, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
+Expected result: `Tests run: 68, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
 
 What the tests cover:
 
@@ -220,7 +220,7 @@ What the tests cover:
 | `controller/ApiErrorHandlingTest` | Real security rules and error handler: valid requests (200, 201), bad input (400), no login (401), wrong role (403), another landlord's room (404), delete blocked by viewings (409), Gmail or Cloudinary down (503), pagination |
 | `service/ExternalServiceTest` | Cloudinary with missing keys or no connection, Gmail failure, and Gmail not set up |
 | `service/AuthServiceTest`, `UserServiceTest`, `PasswordResetServiceTest` | Register, profile, change password, forgot and reset password rules |
-| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, map pin and distance to CIT-U, nearest sort, property verification, booking and appointment status rules |
+| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, map pin and distance to CIT-U, nearest sort, room photo gallery, property verification, booking and appointment status rules |
 | `security/JwtUtilTest` | Creating and checking login tokens |
 
 To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`
@@ -261,7 +261,9 @@ To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`
 - `POST /api/landlord/properties/{id}/rooms` - Add a room to a property
 - `PUT /api/landlord/rooms/{id}` - Update a room
 - `PATCH /api/landlord/rooms/{id}/status` - Change a room's availability status
-- `POST /api/landlord/rooms/{id}/photo` - Upload a room photo to Cloudinary (form field `file`, JPG, PNG or WEBP, up to 5 MB)
+- `POST /api/landlord/rooms/{id}/photo` - Add a room photo to Cloudinary (form field `file`, JPG, PNG or WEBP, up to 5 MB, 6 per room)
+- `PATCH /api/landlord/rooms/{roomId}/photos/{photoId}/cover` - Make a photo the cover
+- `DELETE /api/landlord/rooms/{roomId}/photos/{photoId}` - Delete a room photo
 - `DELETE /api/landlord/rooms/{id}` - Delete a room (blocked with 409 while it has pending or confirmed viewings)
 
 ### Search and Appointment Endpoints

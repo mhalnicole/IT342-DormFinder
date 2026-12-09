@@ -6,6 +6,7 @@ import org.springframework.security.access.AccessDeniedException;
 import com.dormfinder.dto.PropertyDTO;
 import com.dormfinder.dto.PropertyRequest;
 import com.dormfinder.dto.RoomDTO;
+import com.dormfinder.dto.RoomPhotoDTO;
 import com.dormfinder.dto.RoomRequest;
 import com.dormfinder.entity.AppointmentStatus;
 import com.dormfinder.entity.LandlordProfile;
@@ -13,6 +14,7 @@ import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.Property;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.RoomListing;
+import com.dormfinder.entity.RoomPhoto;
 import com.dormfinder.entity.RoomStatus;
 import com.dormfinder.entity.RoomType;
 import com.dormfinder.entity.User;
@@ -36,6 +38,7 @@ import java.util.List;
 public class ListingService {
 
     private static final long MAX_PHOTO_BYTES = 5L * 1024 * 1024;
+    public static final int MAX_PHOTOS_PER_ROOM = 6;
     public static final double CAMPUS_LATITUDE = 10.2958;
     public static final double CAMPUS_LONGITUDE = 123.8804;
     private static final double EARTH_RADIUS_KM = 6371.0;
@@ -285,12 +288,63 @@ public class ListingService {
     public RoomDTO uploadRoomPhoto(String email, Long roomId, MultipartFile file) {
         User landlord = findLandlord(email);
         RoomListing room = findOwnedRoom(landlord, roomId);
+        if (room.getPhotos().size() >= MAX_PHOTOS_PER_ROOM) {
+            throw new IllegalArgumentException("A room can have up to " + MAX_PHOTOS_PER_ROOM + " photos. Delete one first.");
+        }
         checkPhotoFile(file);
 
         String photoUrl = cloudinaryService.uploadImage(file);
-        room.setPhotoUrl(photoUrl);
+        RoomPhoto photo = new RoomPhoto(room, photoUrl, room.getPhotos().size());
+        room.getPhotos().add(photo);
+        updateCoverPhoto(room);
         RoomListing saved = roomListingRepository.save(room);
         return toRoomDTO(saved);
+    }
+
+    @Transactional
+    public RoomDTO deleteRoomPhoto(String email, Long roomId, Long photoId) {
+        User landlord = findLandlord(email);
+        RoomListing room = findOwnedRoom(landlord, roomId);
+        RoomPhoto photo = findPhoto(room, photoId);
+
+        room.getPhotos().remove(photo);
+        updateCoverPhoto(room);
+        RoomListing saved = roomListingRepository.save(room);
+        return toRoomDTO(saved);
+    }
+
+    @Transactional
+    public RoomDTO setCoverPhoto(String email, Long roomId, Long photoId) {
+        User landlord = findLandlord(email);
+        RoomListing room = findOwnedRoom(landlord, roomId);
+        RoomPhoto photo = findPhoto(room, photoId);
+
+        room.getPhotos().remove(photo);
+        room.getPhotos().add(0, photo);
+        updateCoverPhoto(room);
+        RoomListing saved = roomListingRepository.save(room);
+        return toRoomDTO(saved);
+    }
+
+    private RoomPhoto findPhoto(RoomListing room, Long photoId) {
+        for (RoomPhoto photo : room.getPhotos()) {
+            if (photo.getId().equals(photoId)) {
+                return photo;
+            }
+        }
+        throw new ResourceNotFoundException("Photo not found.");
+    }
+
+    private void updateCoverPhoto(RoomListing room) {
+        List<RoomPhoto> photos = room.getPhotos();
+        for (int i = 0; i < photos.size(); i++) {
+            photos.get(i).setPosition(i);
+        }
+        if (photos.isEmpty()) {
+            room.setPhotoUrl(null);
+        } else {
+            room.setPhotoUrl(photos.get(0).getUrl());
+        }
     }
 
     private void checkPhotoFile(MultipartFile file) {
@@ -464,6 +518,11 @@ public class ListingService {
         dto.setLandlordName(landlord.getFirstName() + " " + landlord.getLastName());
         dto.setLandlordPhone(landlord.getPhoneNumber());
         dto.setPhotoUrl(room.getPhotoUrl());
+        List<RoomPhotoDTO> photos = new ArrayList<>();
+        for (RoomPhoto photo : room.getPhotos()) {
+            photos.add(new RoomPhotoDTO(photo.getId(), photo.getUrl()));
+        }
+        dto.setPhotos(photos);
         dto.setLatitude(property.getLatitude());
         dto.setLongitude(property.getLongitude());
         if (property.getLatitude() != null && property.getLongitude() != null) {

@@ -65,7 +65,7 @@ export default function VerificationQueue({ onDecision }) {
   }
 
   function openPermit(property) {
-    setViewedPhoto({ url: property.permitPhotoUrl, title: property.name + ' | Permit document' });
+    setViewedPhoto({ photos: [property.permitPhotoUrl], startIndex: 0, title: property.name + ' | Permit document' });
   }
 
   function closePermit() {
@@ -171,7 +171,7 @@ export default function VerificationQueue({ onDecision }) {
         ))}
       </div>
 
-      <PhotoViewer photo={viewedPhoto} onClose={closePermit} />
+      <PhotoViewer gallery={viewedPhoto} onClose={closePermit} />
     </div>
   );
 }

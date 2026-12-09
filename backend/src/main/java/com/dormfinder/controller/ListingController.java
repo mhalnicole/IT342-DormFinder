@@ -80,6 +80,18 @@ public class ListingController {
         return ResponseEntity.ok(ApiResponse.success("Room photo uploaded.", room));
     }
 
+    @DeleteMapping("/rooms/{roomId}/photos/{photoId}")
+    public ResponseEntity<ApiResponse<RoomDTO>> deleteRoomPhoto(Authentication authentication, @PathVariable Long roomId, @PathVariable Long photoId) {
+        RoomDTO room = listingService.deleteRoomPhoto(authentication.getName(), roomId, photoId);
+        return ResponseEntity.ok(ApiResponse.success("Photo deleted.", room));
+    }
+
+    @PatchMapping("/rooms/{roomId}/photos/{photoId}/cover")
+    public ResponseEntity<ApiResponse<RoomDTO>> setCoverPhoto(Authentication authentication, @PathVariable Long roomId, @PathVariable Long photoId) {
+        RoomDTO room = listingService.setCoverPhoto(authentication.getName(), roomId, photoId);
+        return ResponseEntity.ok(ApiResponse.success("Cover photo updated.", room));
+    }
+
     @DeleteMapping("/rooms/{id}")
     public ResponseEntity<ApiResponse<String>> deleteRoom(Authentication authentication, @PathVariable Long id) {
         listingService.deleteRoom(authentication.getName(), id);

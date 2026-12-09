@@ -3,6 +3,8 @@ package com.dormfinder.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "room_listings")
@@ -58,6 +60,10 @@ public class RoomListing {
     @Column(name = "photo_url", length = 500)
     private String photoUrl;
 
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    private List<RoomPhoto> photos = new ArrayList<>();
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -65,6 +71,9 @@ public class RoomListing {
 
     public String getPhotoUrl() { return photoUrl; }
     public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+
+    public List<RoomPhoto> getPhotos() { return photos; }
+    public void setPhotos(List<RoomPhoto> photos) { this.photos = photos; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
