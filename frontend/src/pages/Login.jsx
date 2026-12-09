@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogIn, Lock, Mail, AlertCircle, ArrowRight, GraduationCap, Building, Shield, CheckCircle2, KeyRound } from 'lucide-react';
+import { LogIn, Lock, Mail, AlertCircle, ArrowRight, CheckCircle2, KeyRound } from 'lucide-react';
 
 export default function Login() {
   const location = useLocation();
@@ -31,14 +31,6 @@ export default function Login() {
       setLoading(false);
     }
   };
-
-  const fill = (e, p) => { setEmail(e); setPassword(p); setError(''); };
-
-  const demos = [
-    { label: 'Student',  icon: <GraduationCap size={14}/>, e: 'student@cit.edu',         p: 'Student@123',  c: 'var(--maroon)', bg: 'var(--maroon-soft)',  border: '#e3c3c8' },
-    { label: 'Landlord', icon: <Building      size={14}/>, e: 'landlord@dormfinder.com', p: 'Landlord@123', c: 'var(--gold-dark)', bg: 'var(--gold-soft)',  border: '#ecd59a' },
-    { label: 'Admin',    icon: <Shield        size={14}/>, e: 'admin@dormfinder.com',    p: 'Admin@123',    c: 'var(--info)', bg: 'var(--info-soft)',  border: '#bcd2e8' },
-  ];
 
   return (
     <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', background: 'var(--page)' }}>
@@ -164,32 +156,6 @@ export default function Login() {
                 {loading ? 'Authenticating...' : <><span>Sign In to Account</span><ArrowRight size={16}/></>}
               </button>
             </form>
-
-            <div style={{ margin: '24px 0 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
-              <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)' }}>Quick Demo Accounts</span>
-              <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-              {demos.map(d => (
-                <button
-                  key={d.label}
-                  type="button"
-                  onClick={() => fill(d.e, d.p)}
-                  style={{
-                    padding: '10px 8px', borderRadius: 10, background: d.bg, border: `1px solid ${d.border}`,
-                    color: d.c, fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', flexDirection: 'column',
-                    alignItems: 'center', gap: 6, transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.transform='translateY(-2px)'}
-                  onMouseLeave={e => e.currentTarget.style.transform='translateY(0)'}
-                >
-                  {d.icon}
-                  <span>{d.label}</span>
-                </button>
-              ))}
-            </div>
           </div>
 
           <p style={{ textAlign: 'center', marginTop: 24, fontSize: 13, color: 'var(--text-faint)' }}>
