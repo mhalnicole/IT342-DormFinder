@@ -26,7 +26,7 @@ export default function Login() {
       else if (d.role === 'LANDLORD') navigate('/landlord/dashboard');
       else                            navigate('/student/dashboard');
     } catch (err) {
-      setError(err.message || 'Invalid email or password. Please verify your credentials.');
+      setError(err.message || 'Invalid email or password. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -130,7 +130,7 @@ export default function Login() {
                 className="btn-primary"
                 style={{ width: '100%', padding: '12px 20px', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.6 : 1 }}
               >
-                {loading ? 'Authenticating...' : <><span>Sign In to Account</span><ArrowRight size={16}/></>}
+                {loading ? 'Signing in...' : <><span>Sign In to Account</span><ArrowRight size={16}/></>}
               </button>
             </form>
           </div>

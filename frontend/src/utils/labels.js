@@ -70,6 +70,13 @@ export function roomPhotoUrls(room) {
   return urls;
 }
 
+export function countLabel(count, singular, plural) {
+  if (count === 1) {
+    return count + ' ' + singular;
+  }
+  return count + ' ' + plural;
+}
+
 export function formatPeso(amount) {
   return 'PHP ' + Number(amount).toLocaleString('en-PH', { minimumFractionDigits: 2 });
 }

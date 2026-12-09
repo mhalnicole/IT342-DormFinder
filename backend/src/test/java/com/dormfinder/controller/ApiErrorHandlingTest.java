@@ -127,7 +127,7 @@ class ApiErrorHandlingTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ this is not json"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("The request body is missing or has an invalid format."));
+                .andExpect(jsonPath("$.message").value("Some information is missing or not filled in correctly. Please check the form and try again."));
     }
 
     @Test

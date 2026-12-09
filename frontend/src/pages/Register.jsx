@@ -20,7 +20,7 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault(); setError('');
     if (!formData.firstName||!formData.lastName||!formData.email||!formData.password) { setError('Please fill in all mandatory account fields.'); return; }
-    if (formData.password.length<6) { setError('Password must be at least 6 characters in length.'); return; }
+    if (formData.password.length<8) { setError('Password must be at least 8 characters long.'); return; }
     if (formData.password!==formData.confirmPassword) { setError('Passwords do not match.'); return; }
     if (role==='STUDENT'&&!formData.studentIdNumber) { setError('Student ID Number is required for enrollment validation.'); return; }
     if (role==='LANDLORD'&&!formData.officeAddress) { setError('Boarding house physical address is required.'); return; }
@@ -126,7 +126,7 @@ export default function Register() {
 
             <div className="form-row" style={{ marginBottom:20 }}>
               <div>
-                <Lbl>Password * (min 6 chars)</Lbl>
+                <Lbl>Password * (min 8 characters)</Lbl>
                 <div style={{ position:'relative' }}>
                   <Lock size={15} style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',color:'var(--text-faint)',pointerEvents:'none' }}/>
                   <input type="password" name="password" required value={formData.password} onChange={handle} placeholder="••••••••" className="text-input text-input-icon" />
@@ -144,7 +144,7 @@ export default function Register() {
             <div style={{ margin:'22px 0 16px', display:'flex', alignItems:'center', gap:10 }}>
               <div style={{ flex:1, height:1, background:'var(--line)' }} />
               <span style={{ fontSize:10.5, fontWeight:800, color:isSt?'var(--maroon)':'var(--gold-dark)' }}>
-                {isSt ? 'CIT-U Student Enrollment Info' : 'Landlord Accreditation & Office'}
+                {isSt ? 'School Details' : 'Business Details'}
               </span>
               <div style={{ flex:1, height:1, background:'var(--line)' }} />
             </div>

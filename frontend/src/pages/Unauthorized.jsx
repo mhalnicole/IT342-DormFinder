@@ -15,9 +15,6 @@ export default function Unauthorized() {
           <ShieldAlert size={36} color="var(--danger)"/>
         </div>
 
-        <span className="badge badge-red" style={{ marginBottom: 14 }}>
-          HTTP 403 Forbidden
-        </span>
 
         <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink)', letterSpacing: '-0.02em', marginBottom: 8 }}>
           Access Restricted

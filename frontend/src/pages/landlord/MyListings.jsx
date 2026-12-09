@@ -7,7 +7,7 @@ import PhotoViewer from '../../components/PhotoViewer';
 import {
   ROOM_TYPES, GENDERS, ROOM_STATUSES, CLASSIFICATIONS,
   roomTypeLabel, genderLabel, roomStatusLabel, statusPillClass, formatPeso, amenityList,
-  verificationLabel, verificationPillClass, roomPhotoUrls,
+  verificationLabel, verificationPillClass, roomPhotoUrls, countLabel,
   pageStyle, labelStyle, errorStyle, successStyle, smallButtonStyle, dangerButtonStyle,
 } from '../../utils/labels';
 
@@ -425,7 +425,7 @@ export default function MyListings() {
       }
     }
   }
-  const summaryText = properties.length + ' property(ies), ' + roomCount + ' room(s), ' + availableCount + ' available';
+  const summaryText = countLabel(properties.length, 'property', 'properties') + ', ' + countLabel(roomCount, 'room', 'rooms') + ', ' + availableCount + ' available';
 
   if (loading) {
     return <div style={pageStyle}><p style={{ color: 'var(--text-muted)' }}>Loading your listings...</p></div>;

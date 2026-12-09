@@ -50,12 +50,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnreadableBody(HttpMessageNotReadableException ex) {
-        return buildError("The request body is missing or has an invalid format.", HttpStatus.BAD_REQUEST);
+        return buildError("Some information is missing or not filled in correctly. Please check the form and try again.", HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Void>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        return buildError("The value for '" + ex.getName() + "' is not valid.", HttpStatus.BAD_REQUEST);
+        return buildError("Some information in your request is not valid. Please refresh the page and try again.", HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
@@ -100,7 +100,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Void>> handleUnknownUrl(NoResourceFoundException ex) {
-        return buildError("The page or API address you requested does not exist.", HttpStatus.NOT_FOUND);
+        return buildError("This page does not exist.", HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

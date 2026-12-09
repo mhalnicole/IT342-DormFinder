@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ShieldCheck, FileX, CheckCircle, XCircle, RotateCcw, MapPin } from 'lucide-react';
 import { api } from '../../services/api';
 import PhotoViewer from '../../components/PhotoViewer';
-import { genderLabel, verificationLabel, verificationPillClass, errorStyle, successStyle } from '../../utils/labels';
+import { genderLabel, countLabel, verificationLabel, verificationPillClass, errorStyle, successStyle } from '../../utils/labels';
 
 const filters = [
   { value: 'PENDING', label: 'Pending' },
@@ -136,7 +136,7 @@ export default function VerificationQueue({ onDecision }) {
                 <MapPin size={12} /> {property.address}, {property.barangay}
               </p>
               <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 6 }}>
-                {property.classification} | {genderLabel(property.genderRestriction)} | {property.rooms.length} room(s)
+                {property.classification} | {genderLabel(property.genderRestriction)} | {countLabel(property.rooms.length, 'room', 'rooms')}
               </p>
               <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 3 }}>
                 Landlord: {property.landlordName} ({property.landlordEmail}) | Permit No.: {property.businessPermitNo || 'None given'}
