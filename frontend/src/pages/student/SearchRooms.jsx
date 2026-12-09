@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Search, MapPin, BedDouble, X, Map as MapIcon } from 'lucide-react';
 import { api } from '../../services/api';
 import Pagination from '../../components/Pagination';
 import PageHero from '../../components/PageHero';
 import PropertyMap from '../../components/PropertyMap';
+import PhotoViewer from '../../components/PhotoViewer';
 import {
   ROOM_TYPES, GENDERS,
   roomTypeLabel, genderLabel, formatPeso, amenityList,
@@ -64,6 +65,8 @@ export default function SearchRooms() {
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [booking, setBooking] = useState({ preferredDate: '', timeSlot: '', notes: '' });
   const [bookingError, setBookingError] = useState('');
+  const [viewedPhoto, setViewedPhoto] = useState(null);
+  const bookingFormRef = useRef(null);
   const [sending, setSending] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [mapRooms, setMapRooms] = useState([]);
@@ -71,6 +74,20 @@ export default function SearchRooms() {
   useEffect(() => {
     searchRooms(filters, 0);
   }, []);
+
+  useEffect(() => {
+    if (selectedRoom && bookingFormRef.current) {
+      bookingFormRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [selectedRoom]);
+
+  function openPhoto(room) {
+    setViewedPhoto({ url: room.photoUrl, title: room.propertyName + ' | ' + room.roomName });
+  }
+
+  function closePhoto() {
+    setViewedPhoto(null);
+  }
 
   async function loadFreeSlots(roomId, date) {
     setTimeSlots([]);
@@ -317,7 +334,7 @@ export default function SearchRooms() {
         )}
 
         {selectedRoom && (
-          <form onSubmit={handleBookingSubmit} className="card" style={{ padding: 22, marginBottom: 22, border: '1px solid var(--maroon)' }}>
+          <form ref={bookingFormRef} onSubmit={handleBookingSubmit} className="card rise-in" style={{ padding: 22, marginBottom: 22, border: '1px solid var(--maroon)', scrollMarginTop: 90 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14 }}>
               <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink)' }}>Book a viewing: {selectedRoom.propertyName} | {selectedRoom.roomName}</h2>
               <button type="button" style={smallButtonStyle} onClick={closeBooking} aria-label="Close booking form"><X size={14} /></button>
@@ -383,7 +400,11 @@ export default function SearchRooms() {
               {rooms.map((room, index) => (
                 <div key={room.id} className="card card-hover rise-in" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', animationDelay: cardDelay(index) }}>
                   <div style={{ height: 160, background: 'var(--surface-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-                    {room.photoUrl && <img src={room.photoUrl} alt={room.roomName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    {room.photoUrl && (
+                      <button type="button" className="photo-button" onClick={() => openPhoto(room)} aria-label={'View photo of ' + room.roomName}>
+                        <img src={room.photoUrl} alt={room.roomName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      </button>
+                    )}
                     {!room.photoUrl && <BedDouble size={34} color="var(--line-strong)" />}
                     <span className="badge badge-gold" style={{ position: 'absolute', top: 12, left: 12 }}>{genderLabel(room.genderRestriction)}</span>
                   </div>
@@ -407,6 +428,7 @@ export default function SearchRooms() {
           </>
         )}
       </div>
+      <PhotoViewer photo={viewedPhoto} onClose={closePhoto} />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Building, Plus, Pencil, Trash2, BedDouble, ImagePlus, MapPin } from 'lu
 import { api } from '../../services/api';
 import PageHero from '../../components/PageHero';
 import PropertyMap from '../../components/PropertyMap';
+import PhotoViewer from '../../components/PhotoViewer';
 import {
   ROOM_TYPES, GENDERS, ROOM_STATUSES, CLASSIFICATIONS,
   roomTypeLabel, genderLabel, roomStatusLabel, statusPillClass, formatPeso, amenityList,
@@ -40,6 +41,7 @@ export default function MyListings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [viewedPhoto, setViewedPhoto] = useState(null);
 
   const [showPropertyForm, setShowPropertyForm] = useState(false);
   const [propertyForm, setPropertyForm] = useState(emptyProperty);
@@ -50,6 +52,14 @@ export default function MyListings() {
   const [editingRoomId, setEditingRoomId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploadingRoomId, setUploadingRoomId] = useState(null);
+
+  function openPhoto(property, room) {
+    setViewedPhoto({ url: room.photoUrl, title: property.name + ' | ' + room.roomName });
+  }
+
+  function closePhoto() {
+    setViewedPhoto(null);
+  }
 
   useEffect(() => {
     loadProperties();
@@ -480,7 +490,9 @@ export default function MyListings() {
                 <div key={room.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '12px 14px', borderRadius: 10, background: 'var(--page)', border: '1px solid var(--surface-soft)', marginBottom: 8 }}>
                   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                     {room.photoUrl && (
-                      <img src={room.photoUrl} alt={room.roomName} style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
+                      <button type="button" className="photo-button" style={{ width: 64, height: 64, borderRadius: 8, flexShrink: 0 }} onClick={() => openPhoto(property, room)} aria-label={'View photo of ' + room.roomName}>
+                        <img src={room.photoUrl} alt={room.roomName} style={{ width: 64, height: 64, objectFit: 'cover' }} />
+                      </button>
                     )}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -511,6 +523,7 @@ export default function MyListings() {
           </div>
         ))}
       </div>
+      <PhotoViewer photo={viewedPhoto} onClose={closePhoto} />
     </>
   );
 }
