@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -40,6 +40,15 @@ function HomeRedirect() {
   return <Navigate to="/student/dashboard" replace />;
 }
 
+function PageFade({ children }) {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="page-fade">
+      {children}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -47,6 +56,7 @@ export default function App() {
         <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--page)', color: 'var(--ink)' }}>
           <Navbar />
           <main className="flex-1" style={{ backgroundColor: 'var(--page)' }}>
+            <PageFade>
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
@@ -83,6 +93,7 @@ export default function App() {
               <Route path="/" element={<HomeRedirect />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </PageFade>
           </main>
         </div>
       </AuthProvider>

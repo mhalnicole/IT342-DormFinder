@@ -39,6 +39,14 @@ function startingFilters(location) {
   return emptyFilters;
 }
 
+function cardDelay(index) {
+  let position = index;
+  if (position > 8) {
+    position = 8;
+  }
+  return (position * 45) + 'ms';
+}
+
 export default function SearchRooms() {
   const location = useLocation();
   const [filters, setFilters] = useState(startingFilters(location));
@@ -235,7 +243,7 @@ export default function SearchRooms() {
   return (
     <>
       <form onSubmit={handleSearch}>
-        <PageHero centered title="Find your room near CIT-U" subtitle="Search boarding houses and dorms by barangay, street or name">
+        <PageHero centered title="Find your room near CIT-U">
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, maxWidth: 560, margin: '0 auto', background: 'var(--white)', borderRadius: 999, padding: 6 }}>
             <Search size={18} style={{ marginLeft: 12, color: 'var(--text-faint)', flexShrink: 0 }} />
             <input
@@ -360,7 +368,7 @@ export default function SearchRooms() {
               )}
             </div>
             {showMap && rooms.length > 0 && (
-              <div style={{ marginBottom: 18 }}>
+              <div className="map-reveal" style={{ marginBottom: 18 }}>
                 <PropertyMap key={resultMapKey()} points={resultPoints()} height={340} />
                 <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 6 }}>Maroon dots are all the places that match your search. The gold dot is CIT-U.</p>
               </div>
@@ -372,8 +380,8 @@ export default function SearchRooms() {
               </div>
             )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 18 }}>
-              {rooms.map(room => (
-                <div key={room.id} className="card card-hover" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              {rooms.map((room, index) => (
+                <div key={room.id} className="card card-hover rise-in" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', animationDelay: cardDelay(index) }}>
                   <div style={{ height: 160, background: 'var(--surface-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
                     {room.photoUrl && <img src={room.photoUrl} alt={room.roomName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                     {!room.photoUrl && <BedDouble size={34} color="var(--line-strong)" />}

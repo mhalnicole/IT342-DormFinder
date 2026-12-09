@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogIn, Lock, Mail, AlertCircle, ArrowRight, CheckCircle2, KeyRound } from 'lucide-react';
+import { Lock, Mail, AlertCircle, ArrowRight, CheckCircle2, KeyRound, Search, MapPin, CalendarCheck } from 'lucide-react';
 
 export default function Login() {
   const location = useLocation();
@@ -34,50 +34,27 @@ export default function Login() {
 
   return (
     <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', background: 'var(--page)' }}>
-      <div className="hidden lg:flex" style={{
-        flex: '0 0 44%', padding: '64px 52px', flexDirection: 'column', justifyContent: 'center',
-        background: 'var(--maroon)', color: 'var(--white)'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 40 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--maroon-dark)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <LogIn size={22} color="var(--gold-light)" />
-          </div>
-          <div>
-            <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--white)', letterSpacing: '-0.02em' }}>DormFinder</span>
-            <span style={{ display: 'block', fontSize: 12, color: 'var(--gold-light)', fontWeight: 600 }}>Student housing near CIT-U</span>
-          </div>
-        </div>
+      <div className="hidden lg:flex login-side">
+        <img src="/login-bg.jpg" alt="" className="login-photo" />
+        <div className="login-shade"></div>
 
-        <h1 style={{ fontSize: 36, fontWeight: 800, color: 'var(--white)', lineHeight: 1.2, letterSpacing: '-0.03em', marginBottom: 16, maxWidth: 420 }}>
-          Your room near CIT-U starts here.
-        </h1>
-        <p style={{ color: 'var(--maroon-soft)', fontSize: 15, lineHeight: 1.7, maxWidth: 400, marginBottom: 36 }}>
-          Find a boarding house or dorm, then book a viewing with the landlord.
-        </p>
+        <div className="login-side-content">
+          <h1 className="login-title rise-in">Your room near CIT-U starts here.</h1>
+          <p className="login-lead rise-in delay-1">Find a boarding house or dorm, then book a viewing with the landlord.</p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {[
-            { title: 'Search and filter rooms', desc: 'By barangay, price, room type and amenities' },
-            { title: 'Book a viewing', desc: 'Pick a date and time, then wait for the landlord to confirm' },
-            { title: 'Manage your listings', desc: 'Landlords post rooms, set rates and update vacancies' },
-          ].map((f, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-              <CheckCircle2 size={18} color="var(--gold)" style={{ flexShrink: 0, marginTop: 2 }} />
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--white)' }}>{f.title}</div>
-                <div style={{ fontSize: 13, color: 'var(--gold-light)', marginTop: 2 }}>{f.desc}</div>
-              </div>
-            </div>
-          ))}
+          <div className="login-points rise-in delay-2">
+            <div className="login-point"><Search size={17} /> Search and filter rooms</div>
+            <div className="login-point"><MapPin size={17} /> See every place on the map</div>
+            <div className="login-point"><CalendarCheck size={17} /> Book a viewing</div>
+          </div>
         </div>
       </div>
 
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', background: 'var(--page)' }}>
-        <div style={{ width: '100%', maxWidth: 400 }}>
+        <div className="rise-in" style={{ width: '100%', maxWidth: 400 }}>
 
           <div style={{ marginBottom: 32 }}>
             <h2 style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink)', letterSpacing: '-0.02em', marginBottom: 6 }}>Sign in</h2>
-            <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>Access your role-based student or landlord portal</p>
           </div>
 
           {sessionExpired && !error && (
