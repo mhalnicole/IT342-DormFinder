@@ -3,9 +3,13 @@ const BASE_URL = '/api';
 export async function request(endpoint, options = {}) {
   const token = localStorage.getItem('dormfinder_token');
   const headers = {
-    'Content-Type': 'application/json',
     ...(options.headers || {}),
   };
+
+  const isFileUpload = options.body instanceof FormData;
+  if (!isFileUpload) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
@@ -17,6 +21,11 @@ export async function request(endpoint, options = {}) {
   });
 
   const data = await response.json().catch(() => null);
+
+  if (response.status === 401 && token) {
+    localStorage.removeItem('dormfinder_token');
+    window.location.href = '/login?expired=true';
+  }
 
   if (!response.ok) {
     const error = new Error((data && data.message) || `HTTP Error ${response.status}`);
@@ -34,4 +43,5 @@ export const api = {
   put: (endpoint, body) => request(endpoint, { method: 'PUT', body: JSON.stringify(body) }),
   patch: (endpoint, body) => request(endpoint, { method: 'PATCH', body: body ? JSON.stringify(body) : undefined }),
   delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
+  upload: (endpoint, formData) => request(endpoint, { method: 'POST', body: formData }),
 };

@@ -1,13 +1,17 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ConflictException;
 import com.dormfinder.dto.AppointmentDTO;
 import com.dormfinder.dto.AppointmentRequest;
 import com.dormfinder.entity.AppointmentStatus;
+import com.dormfinder.entity.Gender;
+import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.Property;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.RoomListing;
 import com.dormfinder.entity.RoomStatus;
 import com.dormfinder.entity.RoomType;
+import com.dormfinder.entity.StudentProfile;
 import com.dormfinder.entity.User;
 import com.dormfinder.entity.ViewingAppointment;
 import com.dormfinder.repository.RoomListingRepository;
@@ -22,9 +26,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -62,6 +68,7 @@ class AppointmentServiceTest {
         property.setLandlord(landlord);
         property.setName("Sambag Green Boarding House");
         property.setAddress("45 V. Rama Avenue");
+        property.setGenderRestriction(GenderRestriction.COED);
 
         room = new RoomListing();
         room.setId(20L);
@@ -103,6 +110,63 @@ class AppointmentServiceTest {
         assertEquals("Room 101", result.getRoomName());
     }
 
+    private void giveStudentGender(Gender gender) {
+        StudentProfile profile = new StudentProfile();
+        profile.setUser(student);
+        profile.setGender(gender);
+        student.setStudentProfile(profile);
+    }
+
+    @Test
+    void requestViewingRejectsMaleStudentForFemaleOnlyRoom() {
+        room.getProperty().setGenderRestriction(GenderRestriction.FEMALE);
+        giveStudentGender(Gender.MALE);
+        when(userRepository.findByEmail("student@cit.edu")).thenReturn(Optional.of(student));
+        when(roomListingRepository.findById(20L)).thenReturn(Optional.of(room));
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> appointmentService.requestViewing("student@cit.edu", request(LocalDate.now().plusDays(3), "9:00 AM - 10:00 AM")));
+        assertEquals("This room is for female students only.", error.getMessage());
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void requestViewingRejectsStudentWithoutGenderForRestrictedRoom() {
+        room.getProperty().setGenderRestriction(GenderRestriction.MALE);
+        when(userRepository.findByEmail("student@cit.edu")).thenReturn(Optional.of(student));
+        when(roomListingRepository.findById(20L)).thenReturn(Optional.of(room));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> appointmentService.requestViewing("student@cit.edu", request(LocalDate.now().plusDays(3), "9:00 AM - 10:00 AM")));
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void requestViewingAllowsFemaleStudentForFemaleOnlyRoom() {
+        room.getProperty().setGenderRestriction(GenderRestriction.FEMALE);
+        giveStudentGender(Gender.FEMALE);
+        when(userRepository.findByEmail("student@cit.edu")).thenReturn(Optional.of(student));
+        when(roomListingRepository.findById(20L)).thenReturn(Optional.of(room));
+        when(appointmentRepository.save(any(ViewingAppointment.class))).thenAnswer(call -> call.getArgument(0));
+
+        AppointmentDTO result = appointmentService.requestViewing("student@cit.edu", request(LocalDate.now().plusDays(3), "9:00 AM - 10:00 AM"));
+
+        assertEquals(AppointmentStatus.PENDING, result.getStatus());
+    }
+
+    @Test
+    void availableTimeSlotsLeaveOutConfirmedSlot() {
+        LocalDate date = LocalDate.now().plusDays(4);
+        ViewingAppointment confirmed = appointment(AppointmentStatus.CONFIRMED, date);
+        when(roomListingRepository.findById(20L)).thenReturn(Optional.of(room));
+        when(appointmentRepository.findByRoomAndPreferredDateAndStatus(room, date, AppointmentStatus.CONFIRMED)).thenReturn(List.of(confirmed));
+
+        List<String> slots = appointmentService.getAvailableTimeSlots(20L, date);
+
+        assertEquals(AppointmentService.TIME_SLOTS.size() - 1, slots.size());
+        assertFalse(slots.contains("9:00 AM - 10:00 AM"));
+    }
+
     @Test
     void requestViewingRejectsUnknownTimeSlot() {
         when(userRepository.findByEmail("student@cit.edu")).thenReturn(Optional.of(student));
@@ -129,7 +193,7 @@ class AppointmentServiceTest {
         when(roomListingRepository.findById(20L)).thenReturn(Optional.of(room));
         when(appointmentRepository.existsByStudentAndRoomAndStatusIn(any(), any(), anyList())).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(ConflictException.class,
                 () -> appointmentService.requestViewing("student@cit.edu", request(LocalDate.now().plusDays(3), "9:00 AM - 10:00 AM")));
     }
 

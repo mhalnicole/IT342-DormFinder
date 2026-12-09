@@ -1,5 +1,6 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ConflictException;
 import com.dormfinder.dto.RegisterRequest;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.User;
@@ -32,7 +33,7 @@ class AuthServiceTest {
         request.setRole(Role.STUDENT);
         when(userRepository.existsByEmail("student@cit.edu")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class, () -> authService.register(request));
+        assertThrows(ConflictException.class, () -> authService.register(request));
         verify(userRepository, never()).save(any(User.class));
     }
 

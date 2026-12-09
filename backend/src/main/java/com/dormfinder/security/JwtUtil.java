@@ -3,6 +3,8 @@ package com.dormfinder.security;
 import com.dormfinder.entity.User;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -17,14 +19,27 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
+    private static final Logger logger = LoggerFactory.getLogger(JwtUtil.class);
+
     @Value("${app.jwt.secret}")
     private String secret;
+
+    private Key signingKey;
 
     @Value("${app.jwt.expiration-ms}")
     private long expirationMs;
 
     private Key getSigningKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes());
+        if (signingKey != null) {
+            return signingKey;
+        }
+        if (secret == null || secret.isBlank()) {
+            logger.warn("JWT_SECRET is not set. Using a random key, so everyone must log in again after a restart.");
+            signingKey = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+        } else {
+            signingKey = Keys.hmacShaKeyFor(secret.getBytes());
+        }
+        return signingKey;
     }
 
     public String generateToken(User user) {

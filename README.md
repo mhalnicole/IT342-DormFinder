@@ -39,7 +39,7 @@ This repository contains the integrated implementation of **Project Increment 1 
 ### Increment 2 Core Features (User Profile and Password Management)
 1. **User Profile Management:**
    - Authenticated users can view and edit their own profile information via `/profile` and their role dashboard tabs.
-   - **Student Profile:** In-place editing of first name, last name, mobile phone number, academic program/course, year level (1 to 5), and emergency contact.
+   - **Student Profile:** In-place editing of first name, last name, mobile phone number, academic program/course, year level (1 to 5), gender, and emergency contact.
    - **Landlord Profile:** In-place editing of first name, last name, mobile phone number, business permit number, and office/management address.
    - **Profile Isolation:** SecurityContext-backed user resolution guarantees users can only update their own records, preventing unauthorized profile modifications.
 2. **Reset Password (Forgot Password):**
@@ -64,13 +64,20 @@ This repository contains the integrated implementation of **Project Increment 1 
    - Keyword search on property name, address and barangay (FR-013).
    - Filters for price range, room type, gender restriction and amenities (FR-014). Sorting by price is part of FR-018 (partial).
 3. **Viewing Appointments:**
-   - Students book a viewing for a room with a date (up to 60 days ahead), a fixed time slot and optional notes (FR-020).
+   - Students book a viewing for a room with a date (up to 60 days ahead), a fixed time slot and optional notes (FR-020). A Male only or Female only room can only be booked by a student of that gender. Time slots already confirmed for that room and date are hidden from the list.
    - Landlords see requests at `/landlord/appointments` and confirm or decline them, then mark confirmed visits as completed (FR-021).
    - Students track and cancel their requests at `/student/appointments` (FR-022).
    - A time slot that is already confirmed for a room cannot be booked or confirmed again (FR-024, partial: booked slots are not yet hidden in the picker).
 4. **Dashboards:** The student and landlord dashboards show real counts (properties, rooms, pending and active viewing requests) and link to the new pages.
 
 Not included in Increment 3 (planned for later): room photo upload and ordering with Cloudinary (FR-009, FR-012), and Google Maps geocoding, map and distance features (FR-015 to FR-017).
+
+### Project Hardening
+1. **Error responses:** Every API error returns the same JSON shape (`success`, `message`) with the right status code: 400 for bad input, 401 for a missing or expired login, 403 for the wrong role, 404 for a missing record or another user's record, 409 for duplicates and conflicts, 503 when an outside service is down, and 500 with a general message (no stack traces).
+2. **Pagination:** Room search and the admin user list return one page at a time (`page`, `size`, `totalElements`, `totalPages`). The pages show Previous and Next buttons.
+3. **Data safety:** A room or property with pending or confirmed viewings cannot be deleted (409). Save, confirm, decline, cancel and upload buttons are disabled while a request is running, so a double click does not send it twice.
+4. **Room photos (Cloudinary, FR-009, one photo per room):** Landlords upload a JPG, PNG or WEBP photo up to 5 MB from My Listings. The photo is shown on the room card in search.
+5. **Outside services:** Gmail SMTP and Cloudinary both use connect and read timeouts. If either one is down or not set up, the app does not crash. The user sees a clear message and the backend logs the cause.
 
 ---
 
@@ -118,7 +125,25 @@ Open your MySQL or MariaDB command line (or phpMyAdmin / MySQL Workbench) and ru
 ```sql
 CREATE DATABASE IF NOT EXISTS dormfinder_db;
 ```
-> **Note:** The backend is configured in `backend/src/main/resources/application.properties` with default user `root` and empty password `""`.
+> **Note:** By default the backend connects as user `root` with an empty password (the XAMPP default). Change this with the environment variables below.
+
+### Environment Variables
+No secrets are stored in the repository. The backend reads them from environment variables:
+
+| Variable | Needed? | Default when not set |
+| --- | --- | --- |
+| `JWT_SECRET` | Recommended | A random key is made at startup, so everyone must log in again after a restart. Use at least 32 characters. |
+| `DB_URL` | Optional | `jdbc:mariadb://localhost:3306/dormfinder_db?createDatabaseIfNotExist=true` |
+| `DB_USERNAME` | Optional | `root` |
+| `DB_PASSWORD` | Optional | empty |
+| `FRONTEND_URL` | Optional | `http://localhost:5173` (the only origin CORS allows, also used in reset links) |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Optional | Reset links are printed in the backend console instead of emailed |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Optional | Photo upload shows "Photo upload is not available right now" |
+
+Example in Windows PowerShell, before starting the backend:
+```bash
+$env:JWT_SECRET="replace-with-a-long-random-string-of-32-or-more-characters"
+```
 
 ### Step 3: Run the Spring Boot Backend
 Open a terminal in the `backend` folder:
@@ -150,13 +175,40 @@ Forgot Password sends the reset link by email through Gmail. Create a Gmail App 
 $env:MAIL_USERNAME="yourgmail@gmail.com"
 $env:MAIL_PASSWORD="your-16-character-app-password"
 ```
-If they are not set, the backend prints the reset link in its console instead of sending an email.
+If they are not set, the backend prints the reset link in its console instead of sending an email. If Gmail cannot be reached within 5 seconds, the user sees "We could not send the reset email right now."
+
+### Step 6 (Optional): Set Up Room Photos
+Create a free Cloudinary account, open the dashboard and copy the cloud name, API key and API secret. Set them before starting the backend:
+```bash
+# Windows PowerShell:
+$env:CLOUDINARY_CLOUD_NAME="your-cloud-name"
+$env:CLOUDINARY_API_KEY="your-api-key"
+$env:CLOUDINARY_API_SECRET="your-api-secret"
+```
+The keys stay on the backend only. The browser never sees them.
 
 ### Running the Tests
+The tests do not need the database, Gmail or Cloudinary. Outside services are replaced with mocks, so the tests run the same on any computer.
 ```bash
 cd backend
+# Windows:
 .\mvnw.cmd test
+# Linux / macOS:
+./mvnw test
 ```
+Expected result: `Tests run: 50, Failures: 0, Errors: 0`. Some ERROR lines appear in the output on purpose. They come from the tests that pretend Gmail or Cloudinary is down.
+
+What the tests cover:
+
+| Test file | What it checks |
+| --- | --- |
+| `controller/ApiErrorHandlingTest` | Real security rules and error handler: valid requests (200, 201), bad input (400), no login (401), wrong role (403), another landlord's room (404), delete blocked by viewings (409), Gmail or Cloudinary down (503), pagination |
+| `service/ExternalServiceTest` | Cloudinary with missing keys or no connection, Gmail failure, and Gmail not set up |
+| `service/AuthServiceTest`, `UserServiceTest`, `PasswordResetServiceTest` | Register, profile, change password, forgot and reset password rules |
+| `service/ListingServiceTest`, `AppointmentServiceTest` | Listing ownership, delete rules, booking and appointment status rules |
+| `security/JwtUtilTest` | Creating and checking login tokens |
+
+To run one test file only: `.\mvnw.cmd test -Dtest=ApiErrorHandlingTest`
 
 ---
 
@@ -180,23 +232,24 @@ cd backend
 - `GET /api/student/dashboard` - Retrieve student-specific metrics and profile (*Requires `ROLE_STUDENT`*)
 - `GET /api/landlord/dashboard` - Retrieve landlord property, room and viewing request counts (*Requires `ROLE_LANDLORD`*)
 - `GET /api/admin/dashboard` - Retrieve system health and user counts (*Requires `ROLE_ADMIN`*)
-- `GET /api/admin/users` - Retrieve complete registered user directory (*Requires `ROLE_ADMIN`*)
+- `GET /api/admin/users` - List registered users one page at a time. Optional `keyword`, `page` (from 0) and `size` (1 to 50, default 10) (*Requires `ROLE_ADMIN`*)
 - `PATCH /api/admin/users/{id}/toggle-status` - Activate or deactivate an account (*Requires `ROLE_ADMIN`*)
 
 ### Listing Endpoints (*Requires `ROLE_LANDLORD`*)
 - `GET /api/landlord/properties` - List my properties with their rooms
 - `POST /api/landlord/properties` - Create a property
 - `PUT /api/landlord/properties/{id}` - Update a property
-- `DELETE /api/landlord/properties/{id}` - Delete a property and its rooms
+- `DELETE /api/landlord/properties/{id}` - Delete a property and its rooms (blocked with 409 while a room has pending or confirmed viewings)
 - `POST /api/landlord/properties/{id}/rooms` - Add a room to a property
 - `PUT /api/landlord/rooms/{id}` - Update a room
 - `PATCH /api/landlord/rooms/{id}/status` - Change a room's availability status
-- `DELETE /api/landlord/rooms/{id}` - Delete a room
+- `POST /api/landlord/rooms/{id}/photo` - Upload a room photo to Cloudinary (form field `file`, JPG, PNG or WEBP, up to 5 MB)
+- `DELETE /api/landlord/rooms/{id}` - Delete a room (blocked with 409 while it has pending or confirmed viewings)
 
 ### Search and Appointment Endpoints
-- `GET /api/student/rooms` - Search available rooms with keyword, price, type, gender, amenity and sort parameters (*Requires `ROLE_STUDENT`*)
+- `GET /api/student/rooms` - Search available rooms with keyword, price, type, gender, amenity and sort parameters, plus `page` (from 0) and `size` (1 to 50, default 9) (*Requires `ROLE_STUDENT`*)
 - `GET /api/student/rooms/{id}` - Get one room's details (*Requires `ROLE_STUDENT`*)
-- `GET /api/student/appointments/time-slots` - List the bookable time slots (*Requires `ROLE_STUDENT`*)
+- `GET /api/student/appointments/time-slots` - List the bookable time slots. Add `?roomId=&date=` to leave out slots already confirmed for that room and date (*Requires `ROLE_STUDENT`*)
 - `POST /api/student/appointments` - Request a viewing (*Requires `ROLE_STUDENT`*)
 - `GET /api/student/appointments` - List my viewing requests (*Requires `ROLE_STUDENT`*)
 - `PATCH /api/student/appointments/{id}/cancel` - Cancel my viewing request (*Requires `ROLE_STUDENT`*)

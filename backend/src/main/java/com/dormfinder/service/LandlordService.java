@@ -1,5 +1,6 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ResourceNotFoundException;
 import com.dormfinder.entity.LandlordProfile;
 import com.dormfinder.entity.User;
 import com.dormfinder.entity.AppointmentStatus;
@@ -36,7 +37,7 @@ public class LandlordService {
     @Transactional(readOnly = true)
     public Map<String, Object> getLandlordDashboard(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("Landlord not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Landlord not found"));
 
         LandlordProfile profile = user.getLandlordProfile();
 

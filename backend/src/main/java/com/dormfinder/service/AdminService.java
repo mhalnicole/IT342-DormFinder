@@ -1,5 +1,7 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ResourceNotFoundException;
+import com.dormfinder.dto.PageResponse;
 import com.dormfinder.dto.UserSummaryDTO;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.User;
@@ -7,13 +9,17 @@ import com.dormfinder.repository.LandlordProfileRepository;
 import com.dormfinder.repository.StudentProfileRepository;
 import com.dormfinder.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 public class AdminService {
@@ -46,16 +52,29 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public List<UserSummaryDTO> getAllUsers() {
-        return userRepository.findAll().stream()
-                .map(this::mapToUserSummary)
-                .collect(Collectors.toList());
+    public PageResponse<UserSummaryDTO> getUsers(String keyword, int page, int size) {
+        PageResponse.checkPageValues(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+
+        Page<User> userPage;
+        if (keyword == null || keyword.trim().isEmpty()) {
+            userPage = userRepository.findAll(pageable);
+        } else {
+            String word = keyword.trim();
+            userPage = userRepository.findByEmailContainingIgnoreCaseOrFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(word, word, word, pageable);
+        }
+
+        List<UserSummaryDTO> content = new ArrayList<>();
+        for (User user : userPage.getContent()) {
+            content.add(mapToUserSummary(user));
+        }
+        return new PageResponse<>(content, page, size, userPage.getTotalElements(), userPage.getTotalPages());
     }
 
     @Transactional
     public UserSummaryDTO toggleUserStatus(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         if (user.getRole() == Role.ADMIN) {
             throw new IllegalArgumentException("Administrator accounts cannot be deactivated.");

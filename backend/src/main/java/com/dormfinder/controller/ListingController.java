@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -65,6 +66,12 @@ public class ListingController {
     public ResponseEntity<ApiResponse<RoomDTO>> updateRoomStatus(Authentication authentication, @PathVariable Long id, @Valid @RequestBody RoomStatusRequest request) {
         RoomDTO room = listingService.updateRoomStatus(authentication.getName(), id, request.getStatus());
         return ResponseEntity.ok(ApiResponse.success("Room status updated successfully.", room));
+    }
+
+    @PostMapping("/rooms/{id}/photo")
+    public ResponseEntity<ApiResponse<RoomDTO>> uploadRoomPhoto(Authentication authentication, @PathVariable Long id, @RequestParam("file") MultipartFile file) {
+        RoomDTO room = listingService.uploadRoomPhoto(authentication.getName(), id, file);
+        return ResponseEntity.ok(ApiResponse.success("Room photo uploaded.", room));
     }
 
     @DeleteMapping("/rooms/{id}")

@@ -17,6 +17,12 @@ export function genderLabel(gender) {
   return gender;
 }
 
+export function studentGenderLabel(gender) {
+  if (gender === 'MALE') return 'Male';
+  if (gender === 'FEMALE') return 'Female';
+  return 'Not set';
+}
+
 export function roomStatusLabel(status) {
   if (status === 'AVAILABLE') return 'Available';
   if (status === 'FULLY_OCCUPIED') return 'Fully Occupied';
@@ -33,10 +39,10 @@ export function appointmentStatusLabel(status) {
 }
 
 export function statusPillClass(status) {
-  if (status === 'AVAILABLE' || status === 'CONFIRMED') return 'pill-badge pill-emerald';
-  if (status === 'PENDING' || status === 'UNDER_MAINTENANCE') return 'pill-badge pill-amber';
-  if (status === 'COMPLETED') return 'pill-badge pill-blue';
-  return 'pill-badge pill-coral';
+  if (status === 'AVAILABLE' || status === 'CONFIRMED') return 'badge badge-green';
+  if (status === 'PENDING' || status === 'UNDER_MAINTENANCE') return 'badge badge-gold';
+  if (status === 'COMPLETED') return 'badge badge-blue';
+  return 'badge badge-red';
 }
 
 export function formatPeso(amount) {
@@ -52,9 +58,9 @@ export function amenityList(room) {
   return list;
 }
 
-export const pageStyle = { maxWidth: 1100, margin: '0 auto', padding: '32px 20px' };
-export const labelStyle = { display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 };
-export const errorStyle = { marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171', fontSize: 13 };
-export const successStyle = { marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399', fontSize: 13 };
-export const smallButtonStyle = { padding: '6px 12px', borderRadius: 8, background: '#182238', border: '1px solid #273656', color: '#cbd5e1', fontSize: 12, fontWeight: 600, cursor: 'pointer' };
-export const dangerButtonStyle = { padding: '6px 12px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)', color: '#f87171', fontSize: 12, fontWeight: 600, cursor: 'pointer' };
+export const pageStyle = { maxWidth: 1100, margin: '0 auto', padding: '28px 24px 48px' };
+export const labelStyle = { display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 };
+export const errorStyle = { marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'var(--danger-soft)', border: '1px solid rgba(180, 35, 24, 0.25)', color: 'var(--danger)', fontSize: 13.5 };
+export const successStyle = { marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'var(--success-soft)', border: '1px solid rgba(47, 107, 26, 0.25)', color: 'var(--success)', fontSize: 13.5 };
+export const smallButtonStyle = { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 999, background: 'var(--white)', border: '1px solid var(--line-strong)', color: 'var(--ink-soft)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' };
+export const dangerButtonStyle = { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 999, background: 'var(--white)', border: '1px solid rgba(180, 35, 24, 0.35)', color: 'var(--danger)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' };

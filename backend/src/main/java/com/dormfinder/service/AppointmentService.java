@@ -1,8 +1,13 @@
 package com.dormfinder.service;
 
+import com.dormfinder.exception.ResourceNotFoundException;
+import com.dormfinder.exception.ConflictException;
+import org.springframework.security.access.AccessDeniedException;
 import com.dormfinder.dto.AppointmentDTO;
 import com.dormfinder.dto.AppointmentRequest;
 import com.dormfinder.entity.AppointmentStatus;
+import com.dormfinder.entity.Gender;
+import com.dormfinder.entity.GenderRestriction;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.RoomListing;
 import com.dormfinder.entity.RoomStatus;
@@ -47,11 +52,12 @@ public class AppointmentService {
         User student = findUser(email, Role.STUDENT);
 
         RoomListing room = roomListingRepository.findById(request.getRoomId())
-                .orElseThrow(() -> new IllegalArgumentException("Room listing not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Room listing not found."));
 
         if (room.getStatus() != RoomStatus.AVAILABLE) {
             throw new IllegalArgumentException("This room is not available for viewing right now.");
         }
+        checkGenderRestriction(student, room);
         if (!TIME_SLOTS.contains(request.getTimeSlot())) {
             throw new IllegalArgumentException("Please choose one of the available time slots.");
         }
@@ -59,10 +65,10 @@ public class AppointmentService {
             throw new IllegalArgumentException("Viewings can only be booked up to 60 days ahead.");
         }
         if (appointmentRepository.existsByStudentAndRoomAndStatusIn(student, room, ACTIVE_STATUSES)) {
-            throw new IllegalArgumentException("You already have an active viewing request for this room.");
+            throw new ConflictException("You already have an active viewing request for this room.");
         }
         if (appointmentRepository.existsByRoomAndPreferredDateAndTimeSlotAndStatus(room, request.getPreferredDate(), request.getTimeSlot(), AppointmentStatus.CONFIRMED)) {
-            throw new IllegalArgumentException("That time slot is already booked. Please choose another one.");
+            throw new ConflictException("That time slot is already booked. Please choose another one.");
         }
 
         ViewingAppointment appointment = new ViewingAppointment();
@@ -82,6 +88,50 @@ public class AppointmentService {
     }
 
     @Transactional(readOnly = true)
+    public List<String> getAvailableTimeSlots(Long roomId, LocalDate date) {
+        RoomListing room = roomListingRepository.findById(roomId)
+                .orElseThrow(() -> new ResourceNotFoundException("Room listing not found."));
+
+        List<ViewingAppointment> confirmed = appointmentRepository.findByRoomAndPreferredDateAndStatus(room, date, AppointmentStatus.CONFIRMED);
+
+        List<String> freeSlots = new ArrayList<>();
+        for (String slot : TIME_SLOTS) {
+            boolean taken = false;
+            for (ViewingAppointment appointment : confirmed) {
+                if (appointment.getTimeSlot().equals(slot)) {
+                    taken = true;
+                }
+            }
+            if (!taken) {
+                freeSlots.add(slot);
+            }
+        }
+        return freeSlots;
+    }
+
+    private void checkGenderRestriction(User student, RoomListing room) {
+        GenderRestriction restriction = room.getProperty().getGenderRestriction();
+        if (restriction == null || restriction == GenderRestriction.COED) {
+            return;
+        }
+
+        Gender studentGender = null;
+        if (student.getStudentProfile() != null) {
+            studentGender = student.getStudentProfile().getGender();
+        }
+        if (studentGender == null) {
+            throw new IllegalArgumentException("Please set your gender on your profile before booking this room.");
+        }
+
+        if (restriction == GenderRestriction.FEMALE && studentGender != Gender.FEMALE) {
+            throw new IllegalArgumentException("This room is for female students only.");
+        }
+        if (restriction == GenderRestriction.MALE && studentGender != Gender.MALE) {
+            throw new IllegalArgumentException("This room is for male students only.");
+        }
+    }
+
+    @Transactional(readOnly = true)
     public List<AppointmentDTO> getStudentAppointments(String email) {
         User student = findUser(email, Role.STUDENT);
         List<AppointmentDTO> result = new ArrayList<>();
@@ -97,7 +147,7 @@ public class AppointmentService {
         ViewingAppointment appointment = findAppointment(appointmentId);
 
         if (!appointment.getStudent().getId().equals(student.getId())) {
-            throw new IllegalArgumentException("Appointment not found.");
+            throw new ResourceNotFoundException("Appointment not found.");
         }
         if (!ACTIVE_STATUSES.contains(appointment.getStatus())) {
             throw new IllegalArgumentException("Only pending or confirmed appointments can be cancelled.");
@@ -125,7 +175,7 @@ public class AppointmentService {
             throw new IllegalArgumentException("Only pending appointments can be confirmed.");
         }
         if (appointmentRepository.existsByRoomAndPreferredDateAndTimeSlotAndStatus(appointment.getRoom(), appointment.getPreferredDate(), appointment.getTimeSlot(), AppointmentStatus.CONFIRMED)) {
-            throw new IllegalArgumentException("You already confirmed another viewing for this room at the same date and time.");
+            throw new ConflictException("You already confirmed another viewing for this room at the same date and time.");
         }
 
         appointment.setStatus(AppointmentStatus.CONFIRMED);
@@ -161,23 +211,23 @@ public class AppointmentService {
 
     private User findUser(String email, Role role) {
         User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         if (user.getRole() != role) {
-            throw new IllegalArgumentException("You are not allowed to do this action.");
+            throw new AccessDeniedException("You are not allowed to do this action.");
         }
         return user;
     }
 
     private ViewingAppointment findAppointment(Long appointmentId) {
         return appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new IllegalArgumentException("Appointment not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found."));
     }
 
     private ViewingAppointment findLandlordAppointment(String email, Long appointmentId) {
         User landlord = findUser(email, Role.LANDLORD);
         ViewingAppointment appointment = findAppointment(appointmentId);
         if (!appointment.getRoom().getProperty().getLandlord().getId().equals(landlord.getId())) {
-            throw new IllegalArgumentException("Appointment not found.");
+            throw new ResourceNotFoundException("Appointment not found.");
         }
         return appointment;
     }

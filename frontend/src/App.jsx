@@ -11,6 +11,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import UserProfile from './pages/UserProfile';
 import Unauthorized from './pages/Unauthorized';
+import NotFound from './pages/NotFound';
 import StudentDashboard from './pages/student/StudentDashboard';
 import LandlordDashboard from './pages/landlord/LandlordDashboard';
 import MyListings from './pages/landlord/MyListings';
@@ -24,8 +25,8 @@ function HomeRedirect() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: '#0a0d14' }}>
-        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--page)' }}>
+        <div className="w-10 h-10 border-4 border-[#7a1f2b] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -43,9 +44,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#0a0d14', color: '#f8fafc' }}>
+        <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--page)', color: 'var(--ink)' }}>
           <Navbar />
-          <main className="flex-1" style={{ backgroundColor: '#0a0d14' }}>
+          <main className="flex-1" style={{ backgroundColor: 'var(--page)' }}>
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
@@ -80,7 +81,7 @@ export default function App() {
               </Route>
 
               <Route path="/" element={<HomeRedirect />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
         </div>

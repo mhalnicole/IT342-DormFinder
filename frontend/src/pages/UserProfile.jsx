@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { User, Lock, Mail, Phone, BookOpen, GraduationCap, Building, Shield, CheckCircle2, AlertCircle, Save, KeyRound, ShieldAlert } from 'lucide-react';
+import PageHero from '../components/PageHero';
 
 export default function UserProfile() {
   const { user, logout } = useAuth();
@@ -15,6 +16,7 @@ export default function UserProfile() {
     phoneNumber: '',
     course: '',
     yearLevel: 1,
+    gender: '',
     emergencyContact: '',
     businessPermitNo: '',
     officeAddress: '',
@@ -45,6 +47,7 @@ export default function UserProfile() {
             phoneNumber: d.phoneNumber || '',
             course: d.profileDetails?.course || '',
             yearLevel: d.profileDetails?.yearLevel || 1,
+            gender: d.profileDetails?.gender || '',
             emergencyContact: d.profileDetails?.emergencyContact || '',
             businessPermitNo: d.profileDetails?.businessPermitNo || '',
             officeAddress: d.profileDetails?.officeAddress || '',
@@ -79,6 +82,7 @@ export default function UserProfile() {
         ...(user?.role === 'STUDENT' && {
           course: profileData.course.trim(),
           yearLevel: Number(profileData.yearLevel),
+          gender: profileData.gender || null,
           emergencyContact: profileData.emergencyContact.trim(),
         }),
         ...(user?.role === 'LANDLORD' && {
@@ -137,9 +141,9 @@ export default function UserProfile() {
   };
 
   const roleLabels = {
-    STUDENT: { label: 'College Student', color: '#10b981', bg: 'rgba(16,185,129,0.15)', border: 'rgba(16,185,129,0.3)', icon: <GraduationCap size={16} /> },
-    LANDLORD: { label: 'Boarding House Landlord', color: '#f59e0b', bg: 'rgba(245,158,11,0.15)', border: 'rgba(245,158,11,0.3)', icon: <Building size={16} /> },
-    ADMIN: { label: 'Housing Administrator', color: '#3b82f6', bg: 'rgba(59,130,246,0.15)', border: 'rgba(59,130,246,0.3)', icon: <Shield size={16} /> },
+    STUDENT: { label: 'College Student', color: 'var(--maroon)', bg: 'var(--maroon-soft)', border: '#e3c3c8', icon: <GraduationCap size={16} /> },
+    LANDLORD: { label: 'Boarding House Landlord', color: 'var(--gold-dark)', bg: 'var(--gold-soft)', border: '#ecd59a', icon: <Building size={16} /> },
+    ADMIN: { label: 'Housing Administrator', color: 'var(--info)', bg: 'var(--info-soft)', border: '#bcd2e8', icon: <Shield size={16} /> },
   };
 
   const currentRole = roleLabels[user?.role] || roleLabels.STUDENT;
@@ -147,331 +151,333 @@ export default function UserProfile() {
   if (loading) {
     return (
       <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-10 h-10 border-4 border-[#7a1f2b] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: '36px 20px', background: '#0a0d14' }}>
-      <div className="obsidian-card" style={{ padding: '28px 32px', marginBottom: 28, background: '#111726', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 14, background: currentRole.bg, border: `1px solid ${currentRole.border}`, color: currentRole.color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <User size={28} />
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <h1 style={{ fontSize: 22, fontWeight: 900, color: '#f8fafc' }}>
-                {profileData.firstName} {profileData.lastName}
-              </h1>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px', borderRadius: 20, background: currentRole.bg, color: currentRole.color, border: `1px solid ${currentRole.border}`, fontSize: 11, fontWeight: 700 }}>
-                {currentRole.icon} {currentRole.label}
-              </span>
-            </div>
-            <p style={{ fontSize: 13, color: '#94a3b8', marginTop: 4 }}>
-              {user?.email} · CIT-University Housing Portal
-            </p>
-          </div>
+    <>
+      <PageHero title={profileData.firstName + ' ' + profileData.lastName} subtitle={user?.email}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 999, background: 'var(--maroon-dark)', border: '1px solid rgba(245, 217, 140, 0.3)', color: 'var(--gold-light)', fontSize: 13, fontWeight: 700 }}>
+          {currentRole.icon} {currentRole.label}
+        </span>
+      </PageHero>
+
+      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '28px 24px 48px' }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 24, padding: 4, borderRadius: 12, background: 'var(--white)', border: '1px solid var(--line)', width: 'fit-content' }}>
+          <button
+            type="button"
+            onClick={() => setActiveTab('profile')}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8, padding: '9px 20px', borderRadius: 9,
+              fontSize: 13, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s ease',
+              ...(activeTab === 'profile'
+                ? { background: 'var(--maroon)', color: '#ffffff', border: 'none' }
+                : { background: 'transparent', color: 'var(--text-faint)', border: 'none' })
+            }}
+          >
+            <User size={15} /> Profile Information
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('security')}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8, padding: '9px 20px', borderRadius: 9,
+              fontSize: 13, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s ease',
+              ...(activeTab === 'security'
+                ? { background: 'var(--maroon)', color: '#ffffff', border: 'none' }
+                : { background: 'transparent', color: 'var(--text-faint)', border: 'none' })
+            }}
+          >
+            <KeyRound size={15} /> Security &amp; Password
+          </button>
         </div>
-      </div>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 24, padding: 4, borderRadius: 12, background: '#111726', border: '1px solid #1c273e', width: 'fit-content' }}>
-        <button
-          type="button"
-          onClick={() => setActiveTab('profile')}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 8, padding: '9px 20px', borderRadius: 9,
-            fontSize: 13, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s ease',
-            ...(activeTab === 'profile'
-              ? { background: '#10b981', color: '#ffffff', border: 'none' }
-              : { background: 'transparent', color: '#64748b', border: 'none' })
-          }}
-        >
-          <User size={15} /> Profile Information
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('security')}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 8, padding: '9px 20px', borderRadius: 9,
-            fontSize: 13, fontWeight: 700, cursor: 'pointer', transition: 'all 0.15s ease',
-            ...(activeTab === 'security'
-              ? { background: '#10b981', color: '#ffffff', border: 'none' }
-              : { background: 'transparent', color: '#64748b', border: 'none' })
-          }}
-        >
-          <KeyRound size={15} /> Security &amp; Password
-        </button>
-      </div>
-
-      {activeTab === 'profile' && (
-        <div className="obsidian-card" style={{ padding: '32px 30px', background: '#111726' }}>
-          <div style={{ marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid #1c273e' }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#f8fafc', marginBottom: 4 }}>
-              Personal Details &amp; Credentials
-            </h2>
-            <p style={{ fontSize: 13, color: '#94a3b8' }}>
-              Update your personal details, contact number, and academic or business attributes.
-            </p>
-          </div>
-
-          {profileSuccess && (
-            <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399', fontSize: 13 }}>
-              <CheckCircle2 size={16} />
-              <span>{profileSuccess}</span>
-            </div>
-          )}
-
-          {profileError && (
-            <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171', fontSize: 13 }}>
-              <AlertCircle size={16} />
-              <span>{profileError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleProfileSubmit}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                  First Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={profileData.firstName}
-                  onChange={e => setProfileData({ ...profileData, firstName: e.target.value })}
-                  className="slate-input"
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                  Last Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={profileData.lastName}
-                  onChange={e => setProfileData({ ...profileData, lastName: e.target.value })}
-                  className="slate-input"
-                />
-              </div>
+        {activeTab === 'profile' && (
+          <div className="card" style={{ padding: '32px 30px', background: 'var(--white)' }}>
+            <div style={{ marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
+              <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--ink)', marginBottom: 4 }}>
+                Personal Details &amp; Credentials
+              </h2>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                Update your personal details, contact number, and academic or business attributes.
+              </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                  Email Address (Primary Identity)
-                </label>
-                <input
-                  type="email"
-                  disabled
-                  value={user?.email || ''}
-                  className="slate-input"
-                  style={{ opacity: 0.6, cursor: 'not-allowed', background: '#0a0d14' }}
-                />
+            {profileSuccess && (
+              <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'var(--maroon-soft)', border: '1px solid #e3c3c8', color: 'var(--maroon)', fontSize: 13 }}>
+                <CheckCircle2 size={16} />
+                <span>{profileSuccess}</span>
               </div>
+            )}
 
-              <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                  Mobile Phone Number
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <Phone size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-                  <input
-                    type="text"
-                    required
-                    value={profileData.phoneNumber}
-                    onChange={e => setProfileData({ ...profileData, phoneNumber: e.target.value })}
-                    placeholder="+63 9XX XXX XXXX"
-                    className="slate-input slate-input-icon"
-                  />
-                </div>
+            {profileError && (
+              <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'var(--danger-soft)', border: '1px solid #f3c4bf', color: 'var(--danger)', fontSize: 13 }}>
+                <AlertCircle size={16} />
+                <span>{profileError}</span>
               </div>
-            </div>
+            )}
 
-            {user?.role === 'STUDENT' && (
-              <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid #1c273e' }}>
-                <h3 style={{ fontSize: 14, fontWeight: 800, color: '#10b981', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 16 }}>
-                  Academic Enrollment Attributes
-                </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                      Academic Program / Course
-                    </label>
-                    <input
-                      type="text"
-                      value={profileData.course}
-                      onChange={e => setProfileData({ ...profileData, course: e.target.value })}
-                      placeholder="e.g., BS Information Technology"
-                      className="slate-input"
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                      Year Level
-                    </label>
-                    <select
-                      value={profileData.yearLevel}
-                      onChange={e => setProfileData({ ...profileData, yearLevel: e.target.value })}
-                      className="slate-input"
-                    >
-                      <option value={1}>1st Year</option>
-                      <option value={2}>2nd Year</option>
-                      <option value={3}>3rd Year</option>
-                      <option value={4}>4th Year</option>
-                      <option value={5}>5th Year</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div style={{ marginBottom: 18 }}>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                    Emergency Contact Number
+            <form onSubmit={handleProfileSubmit}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                    First Name
                   </label>
                   <input
                     type="text"
-                    value={profileData.emergencyContact}
-                    onChange={e => setProfileData({ ...profileData, emergencyContact: e.target.value })}
-                    placeholder="+63 9XX XXX XXXX (Parent / Guardian)"
-                    className="slate-input"
+                    required
+                    value={profileData.firstName}
+                    onChange={e => setProfileData({ ...profileData, firstName: e.target.value })}
+                    className="text-input"
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                    Last Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={profileData.lastName}
+                    onChange={e => setProfileData({ ...profileData, lastName: e.target.value })}
+                    className="text-input"
                   />
                 </div>
               </div>
-            )}
 
-            {user?.role === 'LANDLORD' && (
-              <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid #1c273e' }}>
-                <h3 style={{ fontSize: 14, fontWeight: 800, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 16 }}>
-                  Boarding House Business Accreditation
-                </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                      Business Permit Number
-                    </label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                    Email Address (Primary Identity)
+                  </label>
+                  <input
+                    type="email"
+                    disabled
+                    value={user?.email || ''}
+                    className="text-input"
+                    style={{ opacity: 0.6, cursor: 'not-allowed', background: 'var(--page)' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                    Mobile Phone Number
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <Phone size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
                     <input
                       type="text"
-                      value={profileData.businessPermitNo}
-                      onChange={e => setProfileData({ ...profileData, businessPermitNo: e.target.value })}
-                      placeholder="e.g., BP-CEBU-2026-XXXX"
-                      className="slate-input font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                      Office / Property Address
-                    </label>
-                    <input
-                      type="text"
-                      value={profileData.officeAddress}
-                      onChange={e => setProfileData({ ...profileData, officeAddress: e.target.value })}
-                      placeholder="e.g., 142 N. Bacalso Ave, Sambag 1, Cebu City"
-                      className="slate-input"
+                      required
+                      value={profileData.phoneNumber}
+                      onChange={e => setProfileData({ ...profileData, phoneNumber: e.target.value })}
+                      placeholder="+63 9XX XXX XXXX"
+                      className="text-input text-input-icon"
                     />
                   </div>
                 </div>
               </div>
+
+              {user?.role === 'STUDENT' && (
+                <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
+                  <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink)', marginBottom: 16 }}>
+                    Academic Enrollment Attributes
+                  </h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                        Academic Program / Course
+                      </label>
+                      <input
+                        type="text"
+                        value={profileData.course}
+                        onChange={e => setProfileData({ ...profileData, course: e.target.value })}
+                        placeholder="e.g., BS Information Technology"
+                        className="text-input"
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                        Year Level
+                      </label>
+                      <select
+                        value={profileData.yearLevel}
+                        onChange={e => setProfileData({ ...profileData, yearLevel: e.target.value })}
+                        className="text-input"
+                      >
+                        <option value={1}>1st Year</option>
+                        <option value={2}>2nd Year</option>
+                        <option value={3}>3rd Year</option>
+                        <option value={4}>4th Year</option>
+                        <option value={5}>5th Year</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: 18 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                      Gender
+                    </label>
+                    <select
+                      value={profileData.gender}
+                      onChange={e => setProfileData({ ...profileData, gender: e.target.value })}
+                      className="text-input"
+                    >
+                      <option value="">Not set</option>
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                    </select>
+                  </div>
+
+                  <div style={{ marginBottom: 18 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                      Emergency Contact Number
+                    </label>
+                    <input
+                      type="text"
+                      value={profileData.emergencyContact}
+                      onChange={e => setProfileData({ ...profileData, emergencyContact: e.target.value })}
+                      placeholder="+63 9XX XXX XXXX (Parent / Guardian)"
+                      className="text-input"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {user?.role === 'LANDLORD' && (
+                <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
+                  <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink)', marginBottom: 16 }}>
+                    Boarding House Business Accreditation
+                  </h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, marginBottom: 18 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                        Business Permit Number
+                      </label>
+                      <input
+                        type="text"
+                        value={profileData.businessPermitNo}
+                        onChange={e => setProfileData({ ...profileData, businessPermitNo: e.target.value })}
+                        placeholder="e.g., BP-CEBU-2026-XXXX"
+                        className="text-input font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                        Office / Property Address
+                      </label>
+                      <input
+                        type="text"
+                        value={profileData.officeAddress}
+                        onChange={e => setProfileData({ ...profileData, officeAddress: e.target.value })}
+                        placeholder="e.g., 142 N. Bacalso Ave, Sambag 1, Cebu City"
+                        className="text-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ marginTop: 28, display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="btn-primary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 28px', fontSize: 13.5, opacity: savingProfile ? 0.7 : 1 }}
+                >
+                  <Save size={16} />
+                  <span>{savingProfile ? 'Saving Changes...' : 'Save Profile Changes'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {activeTab === 'security' && (
+          <div className="card" style={{ padding: '32px 30px', background: 'var(--white)' }}>
+            <div style={{ marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
+              <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--ink)', marginBottom: 4 }}>
+                Change Account Password
+              </h2>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                Verify your current password and specify a new secure password. Your old password stops working right away and you will be asked to sign in again.
+              </p>
+            </div>
+
+            {passwordError && (
+              <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'var(--danger-soft)', border: '1px solid #f3c4bf', color: 'var(--danger)', fontSize: 13 }}>
+                <AlertCircle size={16} />
+                <span>{passwordError}</span>
+              </div>
             )}
 
-            <div style={{ marginTop: 28, display: 'flex', justifyContent: 'flex-end' }}>
+            <form onSubmit={handlePasswordSubmit} style={{ maxWidth: 480 }}>
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                  Current Password
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <Lock size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
+                  <input
+                    type="password"
+                    required
+                    value={passwordData.currentPassword}
+                    onChange={e => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                    placeholder="Enter current password"
+                    className="text-input text-input-icon"
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: 18 }}>
+                <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                  New Password (Minimum 8 characters)
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <KeyRound size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
+                  <input
+                    type="password"
+                    required
+                    value={passwordData.newPassword}
+                    onChange={e => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                    placeholder="Enter new password"
+                    className="text-input text-input-icon"
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: 24 }}>
+                <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                  Confirm New Password
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <Lock size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-faint)' }} />
+                  <input
+                    type="password"
+                    required
+                    value={passwordData.confirmPassword}
+                    onChange={e => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                    placeholder="Repeat new password"
+                    className="text-input text-input-icon"
+                  />
+                </div>
+              </div>
+
               <button
                 type="submit"
-                disabled={savingProfile}
-                className="btn-emerald"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 28px', fontSize: 13.5, opacity: savingProfile ? 0.7 : 1 }}
+                disabled={savingPassword}
+                className="btn-primary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 28px', fontSize: 13.5, opacity: savingPassword ? 0.7 : 1 }}
               >
-                <Save size={16} />
-                <span>{savingProfile ? 'Saving Changes...' : 'Save Profile Changes'}</span>
+                <KeyRound size={16} />
+                <span>{savingPassword ? 'Updating Password...' : 'Update Password'}</span>
               </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {activeTab === 'security' && (
-        <div className="obsidian-card" style={{ padding: '32px 30px', background: '#111726' }}>
-          <div style={{ marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid #1c273e' }}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: '#f8fafc', marginBottom: 4 }}>
-              Change Account Password
-            </h2>
-            <p style={{ fontSize: 13, color: '#94a3b8' }}>
-              Verify your current password and specify a new secure password. Your old password stops working right away and you will be asked to sign in again.
-            </p>
+            </form>
           </div>
-
-          {passwordError && (
-            <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171', fontSize: 13 }}>
-              <AlertCircle size={16} />
-              <span>{passwordError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handlePasswordSubmit} style={{ maxWidth: 480 }}>
-            <div style={{ marginBottom: 18 }}>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                Current Password
-              </label>
-              <div style={{ position: 'relative' }}>
-                <Lock size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-                <input
-                  type="password"
-                  required
-                  value={passwordData.currentPassword}
-                  onChange={e => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                  placeholder="Enter current password"
-                  className="slate-input slate-input-icon"
-                />
-              </div>
-            </div>
-
-            <div style={{ marginBottom: 18 }}>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                New Password (Minimum 8 characters)
-              </label>
-              <div style={{ position: 'relative' }}>
-                <KeyRound size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-                <input
-                  type="password"
-                  required
-                  value={passwordData.newPassword}
-                  onChange={e => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                  placeholder="Enter new password"
-                  className="slate-input slate-input-icon"
-                />
-              </div>
-            </div>
-
-            <div style={{ marginBottom: 24 }}>
-              <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
-                Confirm New Password
-              </label>
-              <div style={{ position: 'relative' }}>
-                <Lock size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-                <input
-                  type="password"
-                  required
-                  value={passwordData.confirmPassword}
-                  onChange={e => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                  placeholder="Repeat new password"
-                  className="slate-input slate-input-icon"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={savingPassword}
-              className="btn-emerald"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 28px', fontSize: 13.5, opacity: savingPassword ? 0.7 : 1 }}
-            >
-              <KeyRound size={16} />
-              <span>{savingPassword ? 'Updating Password...' : 'Update Password'}</span>
-            </button>
-          </form>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 }
