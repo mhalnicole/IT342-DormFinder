@@ -90,7 +90,7 @@ export default function Register() {
           )}
 
           <form onSubmit={handleSubmit}>
-            <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:14 }}>
+            <div className="form-row" style={{ marginBottom:14 }}>
               <div>
                 <Lbl>First Name *</Lbl>
                 <div style={{ position:'relative' }}>
@@ -107,7 +107,7 @@ export default function Register() {
               </div>
             </div>
 
-            <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:14 }}>
+            <div className="form-row" style={{ marginBottom:14 }}>
               <div>
                 <Lbl>Email Address *</Lbl>
                 <div style={{ position:'relative' }}>
@@ -124,7 +124,7 @@ export default function Register() {
               </div>
             </div>
 
-            <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:20 }}>
+            <div className="form-row" style={{ marginBottom:20 }}>
               <div>
                 <Lbl>Password * (min 6 chars)</Lbl>
                 <div style={{ position:'relative' }}>
@@ -151,7 +151,7 @@ export default function Register() {
 
             {isSt && (
               <div style={{ marginBottom:20 }}>
-                <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12,marginBottom:12 }}>
+                <div className="form-row form-row-3" style={{ marginBottom:12 }}>
                   <div>
                     <Lbl>Student ID *</Lbl>
                     <div style={{ position:'relative' }}>

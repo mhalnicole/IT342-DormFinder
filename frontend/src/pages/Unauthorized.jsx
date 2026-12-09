@@ -26,18 +26,18 @@ export default function Unauthorized() {
           Your account does not have access to this page.
         </p>
 
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link
             to={dash}
             className="btn-primary"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 22px', fontSize: 13.5, textDecoration: 'none' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 22px', fontSize: 13.5, textDecoration: 'none', whiteSpace: 'nowrap' }}
           >
             <ArrowLeft size={16}/> Return to Dashboard
           </Link>
           <Link
             to="/login"
             style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 22px', fontSize: 13.5, fontWeight: 700, textDecoration: 'none',
+              display: 'inline-flex', alignItems: 'center', gap: 8, padding: '11px 22px', fontSize: 13.5, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap',
               background: 'var(--surface-soft)', border: '1px solid var(--line)', color: 'var(--text-muted)', borderRadius: 10
             }}
           >

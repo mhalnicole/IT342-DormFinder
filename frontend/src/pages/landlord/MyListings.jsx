@@ -513,7 +513,7 @@ export default function MyListings() {
                 {property.houseRules && <p style={{ fontSize: 12.5, color: 'var(--text-faint)', marginTop: 4 }}>Rules: {property.houseRules}</p>}
                 <p style={{ fontSize: 12.5, color: 'var(--text-faint)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={12} /> {propertyPinText(property)}</p>
               </div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <button style={smallButtonStyle} onClick={() => startAddRoom(property.id)}><Plus size={12} /> Add Room</button>
                 <button style={smallButtonStyle} onClick={() => startEditProperty(property)}><Pencil size={12} /> Edit</button>
                 <button style={dangerButtonStyle} onClick={() => handleDeleteProperty(property)}><Trash2 size={12} /> Delete</button>
@@ -523,7 +523,7 @@ export default function MyListings() {
             <div className="verify-box">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                 <span className={verificationPillClass(property.verificationStatus)}>{verificationLabel(property.verificationStatus)}</span>
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {property.permitPhotoUrl && (
                     <button type="button" style={smallButtonStyle} onClick={() => openPermit(property)}><Eye size={12} /> View Permit</button>
                   )}
@@ -601,12 +601,12 @@ export default function MyListings() {
                     <p style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 2 }}>{amenityList(room).join(', ') || 'No amenities listed'}</p>
                   </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <label style={{ ...smallButtonStyle, cursor: 'pointer' }}>
                       <ImagePlus size={12} /> {photoButtonLabel(room)}
                       <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} disabled={uploadingRoomId !== null || room.photos.length >= 6} onChange={e => handlePhotoChange(room, e)} />
                     </label>
-                    <select className="text-input" style={{ width: 170, padding: '6px 10px', fontSize: 12 }} value={room.status} onChange={e => handleStatusChange(room, e.target.value)}>
+                    <select className="text-input" style={{ width: 150, padding: '6px 10px', fontSize: 12 }} value={room.status} onChange={e => handleStatusChange(room, e.target.value)}>
                       {ROOM_STATUSES.map(s => <option key={s} value={s}>{roomStatusLabel(s)}</option>)}
                     </select>
                     <button style={smallButtonStyle} onClick={() => startEditRoom(property.id, room)} aria-label="Edit room"><Pencil size={12} /></button>

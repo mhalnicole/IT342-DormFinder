@@ -307,7 +307,7 @@ export default function StudentDashboard() {
         )}
 
         {activeTab === 'profile' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: 24 }}>
             <div className="card" style={{ padding: '32px 30px', background: 'var(--white)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22, paddingBottom: 16, borderBottom: '1px solid var(--line)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -327,7 +327,7 @@ export default function StudentDashboard() {
                     background: isEditing ? 'var(--line)' : 'var(--maroon-soft)',
                     color: isEditing ? 'var(--text-muted)' : 'var(--maroon)',
                     border: isEditing ? '1px solid var(--line-strong)' : '1px solid #e3c3c8',
-                    fontSize: 12, fontWeight: 700, cursor: 'pointer'
+                    fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap'
                   }}
                 >
                   {isEditing ? <><X size={14}/> Cancel</> : <><Edit3 size={14}/> Edit Profile</>}

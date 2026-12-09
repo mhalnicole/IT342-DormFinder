@@ -277,7 +277,7 @@ export default function SearchRooms() {
 
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 24px 0' }}>
           <div className="card" style={{ padding: 20 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12 }}>
               <div>
                 <label style={labelStyle}>Min price</label>
                 <input className="text-input" type="number" min="0" name="minPrice" value={filters.minPrice} onChange={handleFilterChange} placeholder="0" />
@@ -303,8 +303,8 @@ export default function SearchRooms() {
               <div>
                 <label style={labelStyle}>Sort by</label>
                 <select className="text-input" name="sort" value={filters.sort} onChange={handleFilterChange}>
-                  <option value="priceLow">Price: Low to High</option>
-                  <option value="priceHigh">Price: High to Low</option>
+                  <option value="priceLow">Lowest price first</option>
+                  <option value="priceHigh">Highest price first</option>
                   <option value="nearest">Nearest to CIT-U</option>
                 </select>
               </div>
