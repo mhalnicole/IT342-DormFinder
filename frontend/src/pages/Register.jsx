@@ -112,7 +112,7 @@ export default function Register() {
                 <Lbl>Email Address *</Lbl>
                 <div style={{ position:'relative' }}>
                   <Mail size={15} style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',color:'var(--text-faint)',pointerEvents:'none' }}/>
-                  <input type="email" name="email" required value={formData.email} onChange={handle} placeholder="juan@cit.edu" className="text-input text-input-icon" />
+                  <input type="email" name="email" required value={formData.email} onChange={handle} placeholder="Enter email" className="text-input text-input-icon" />
                 </div>
               </div>
               <div>

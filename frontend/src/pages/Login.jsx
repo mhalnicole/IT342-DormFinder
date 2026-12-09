@@ -91,7 +91,7 @@ export default function Login() {
                     required
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="name@email.com"
+                    placeholder="Enter email"
                     className="text-input text-input-icon"
                   />
                 </div>
