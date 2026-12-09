@@ -174,7 +174,6 @@ export default function StudentDashboard() {
     { key: 'overview', icon: <Compass size={15}/>, label: 'Overview' },
     { key: 'profile',  icon: <User    size={15}/>, label: 'Profile & Security' },
   ];
-  const nearby = ['Sambag 1', 'Sambag 2', 'Punta Princesa', 'Basak San Nicolas'];
 
   function goToSearch(keyword) {
     navigate('/student/search', { state: { keyword: keyword.trim() } });
@@ -242,18 +241,6 @@ export default function StudentDashboard() {
           />
           <button type="submit" className="btn-gold" style={{ padding: '10px 22px', fontSize: 14 }}>Search</button>
         </form>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, justifyContent: 'center' }}>
-          {nearby.map(n => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => goToSearch(n)}
-              style={{ padding: '5px 14px', borderRadius: 999, background: 'var(--maroon-dark)', border: '1px solid rgba(245, 217, 140, 0.35)', color: 'var(--gold-light)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
       </PageHero>
 
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '28px 24px 48px' }}>
@@ -443,7 +430,7 @@ export default function StudentDashboard() {
                     { l: 'Full Name',         v: `${profileForm.firstName} ${profileForm.lastName}` },
                     { l: 'Email Address',     v: user?.email },
                     { l: 'Student ID Number', v: user?.profile?.studentIdNumber || 'Not provided', mono: true, vc: 'var(--maroon)' },
-                    { l: 'Mobile Contact',    v: profileForm.phoneNumber || '+63 928 333 4444' },
+                    { l: 'Mobile Contact',    v: profileForm.phoneNumber || 'Not set' },
                     { l: 'Academic Program',  v: profileForm.course || 'BS Information Technology' },
                     { l: 'Year Level',        v: `Year ${profileForm.yearLevel || 3}` },
                     { l: 'Gender',            v: studentGenderLabel(profileForm.gender) },

@@ -379,8 +379,8 @@ export default function LandlordDashboard() {
                     { l: 'Landlord Name',        v: `${profileForm.firstName} ${profileForm.lastName}` },
                     { l: 'Email Address',        v: user?.email },
                     { l: 'Business Permit No.', v: profileForm.businessPermitNo || 'No permit number yet', mono: true, vc: 'var(--gold-dark)' },
-                    { l: 'Mobile Contact',       v: profileForm.phoneNumber || '+63 939 777 8888' },
-                    { l: 'Office Address',       v: profileForm.officeAddress || '142 N. Bacalso Ave, Sambag 1, Cebu City' },
+                    { l: 'Mobile Contact',       v: profileForm.phoneNumber || 'Not set' },
+                    { l: 'Office Address',       v: profileForm.officeAddress || 'Not set' },
                   ].map((r, i, arr) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', borderBottom: i < arr.length - 1 ? '1px solid var(--surface-soft)' : 'none' }}>
                       <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)' }}>{r.l}</span>
