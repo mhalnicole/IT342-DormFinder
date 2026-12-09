@@ -572,6 +572,12 @@ input[type="radio"] {
 }
 
 @media (max-width: 560px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
   .form-row,
   .form-row-3 {
     grid-template-columns: 1fr;
