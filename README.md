@@ -92,6 +92,13 @@ Not included in Increment 3: room photos and maps. Both were added later (see Pr
 3. **Review queue (Admin):** The admin dashboard lists places by status. The admin views the permit, then chooses **Approve**, **Request Resubmission** or **Reject**. A reason is required to reject or request resubmission, and a place cannot be approved without a permit document.
 4. **Resubmission:** When a rejected or returned place is edited, or a new permit is uploaded, it goes back to `PENDING` for another review.
 5. **Badge:** Approved places show a green **Verified** badge on the student's room cards.
+6. **Verified landlord:** When the admin approves a landlord's first place, the landlord's account is marked as verified.
+7. **Fresh install:** The database starts with the demo accounts only. Log in as the landlord, add a place with rooms and a permit, then approve it as the admin before students can see it.
+
+### Phone Use
+1. **Phone layout:** Every page fits a phone screen (tested at 375 px wide). Forms switch to one column and buttons wrap instead of running off the screen.
+2. **Install as an app (PWA):** The site has an app name, icons and a manifest. On iPhone, open it in Safari and tap Share, then Add to Home Screen. On Android, open it in Chrome and tap the menu, then Add to Home screen. It opens full screen with the DormFinder icon.
+3. **Sharing a test link:** Phones need to reach the laptop running the app. A free Cloudflare quick tunnel works for this: run `cloudflared tunnel --url http://localhost:5173`, then start the backend with `FRONTEND_URL` set to the tunnel address so password reset emails link to it. The Vite settings already accept `trycloudflare.com` addresses.
 
 ---
 

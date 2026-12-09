@@ -150,7 +150,7 @@ public class ListingService {
     private void markLandlordVerified(User landlord) {
         LandlordProfile profile = landlord.getLandlordProfile();
         if (profile != null) {
-            profile.setVerificationStatus("APPROVED");
+            profile.setVerificationStatus("VERIFIED");
             landlordProfileRepository.save(profile);
         }
     }

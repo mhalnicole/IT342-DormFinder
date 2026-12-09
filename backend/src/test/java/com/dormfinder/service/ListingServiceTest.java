@@ -7,6 +7,7 @@ import com.dormfinder.dto.PropertyRequest;
 import com.dormfinder.dto.RoomDTO;
 import com.dormfinder.dto.RoomRequest;
 import com.dormfinder.entity.GenderRestriction;
+import com.dormfinder.entity.LandlordProfile;
 import com.dormfinder.entity.Property;
 import com.dormfinder.entity.Role;
 import com.dormfinder.entity.RoomListing;
@@ -321,12 +322,16 @@ class ListingServiceTest {
     void reviewApproveWithPermitMakesPlaceApproved() {
         property.setVerificationStatus(VerificationStatus.PENDING);
         property.setPermitPhotoUrl("https://res.cloudinary.com/demo/permit.jpg");
+        LandlordProfile profile = new LandlordProfile();
+        profile.setVerificationStatus("PENDING");
+        landlord.setLandlordProfile(profile);
         when(propertyRepository.findById(10L)).thenReturn(Optional.of(property));
         when(propertyRepository.save(any(Property.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         PropertyDTO result = listingService.reviewProperty(10L, VerificationStatus.APPROVED, null);
 
         assertEquals(VerificationStatus.APPROVED, result.getVerificationStatus());
+        assertEquals("VERIFIED", profile.getVerificationStatus());
     }
 
     @Test
